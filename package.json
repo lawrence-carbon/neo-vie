@@ -1,0 +1,16 @@
+{
+  "name": "troisieme-jeu",
+  "version": "1.0.0",
+  "description": "NeoVie multiplayer WebSocket server",
+  "main": "index.js",
+  "scripts": {
+    "multi": "node multi-server.js",
+    "start:multi": "node multi-server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

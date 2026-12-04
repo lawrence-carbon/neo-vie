@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ma Vraie Vie — Jeu 2D</title>
+  <style>
+    :root {
+      --bg: #1a2332;
+      --panel: #243044;
+      --ink: #e8eef6;
+      --muted: #9aabb8;
+      --accent: #3d9b7a;
+      --warn: #c47a3a;
+      --danger: #b84a4a;
+      --bar-bg: #1a2332;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(ellipse at 30% 20%, #2a3a52 0%, #121820 55%, #0a0e14 100%);
+      color: var(--ink);
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      overflow: hidden;
+    }
+    #app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .meta {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .stat {
+      background: color-mix(in srgb, var(--panel) 88%, black);
+      border: 1px solid #3a4a62;
+      border-radius: 8px;
+      padding: 6px 8px;
+      min-width: 0;
+    }
+    .stat label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+    .bar {
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background 0.25s ease;
+      background: var(--accent);
+    }
+    .stat.money .value {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    main {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #3a4a62;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      background: #15202e;
+      min-height: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      cursor: crosshair;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 14, 20, 0.72);
+      padding: 16px;
+      z-index: 5;
+    }
+    #overlay.open { display: flex; }
+    .dialog {
+      width: min(420px, 100%);
+      background: linear-gradient(160deg, #2c3d55, #1e2a3c);
+      border: 1px solid #4a5e78;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+    }
+    .dialog h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    .dialog p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      opacity: 0.95;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #4a6a58;
+      background: linear-gradient(180deg, #3d9b7a, #2f7a60);
+      color: #f4fff9;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.secondary {
+      background: linear-gradient(180deg, #3a4d66, #2a3a50);
+      border-color: #556b88;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid #4a5e78;
+      border-radius: 4px;
+      background: #243044;
+      font-size: 0.75rem;
+    }
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(20px);
+      background: #243044;
+      border: 1px solid #4a5e78;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 4;
+      max-width: 90%;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #start {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(61,155,122,0.18), transparent 50%),
+        rgba(10, 14, 20, 0.88);
+      z-index: 10;
+      padding: 20px;
+    }
+    #start.hidden { display: none; }
+    .start-card {
+      width: min(460px, 100%);
+      text-align: center;
+    }
+    .start-card h1 {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      margin-bottom: 10px;
+    }
+    .start-card p {
+      line-height: 1.5;
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+    .start-card button {
+      text-align: center;
+      width: 100%;
+      font-size: 1rem;
+      padding: 12px;
+    }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div>
+        <h1>Ma Vraie Vie</h1>
+        <div class="meta" id="clock">Lundi — Matin</div>
+      </div>
+      <div class="meta" id="dayCount">Jour 1</div>
+      <div class="stats">
+        <div class="stat">
+          <label>Énergie</label>
+          <div class="bar"><span id="barEnergie"></span></div>
+        </div>
+        <div class="stat">
+          <label>Humeur</label>
+          <div class="bar"><span id="barHumeur"></span></div>
+        </div>
+        <div class="stat">
+          <label>Relations</label>
+          <div class="bar"><span id="barRelations"></span></div>
+        </div>
+        <div class="stat money">
+          <label>Argent</label>
+          <div class="value" id="valArgent">120 €</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <canvas id="game" width="880" height="520"></canvas>
+      <div id="toast"></div>
+      <div id="overlay">
+        <div class="dialog">
+          <h2 id="dlgTitle"></h2>
+          <p id="dlgText"></p>
+          <div class="choices" id="dlgChoices"></div>
+        </div>
+      </div>
+      <div id="start">
+        <div class="start-card dialog">
+          <h1>Ma Vraie Vie</h1>
+          <p>
+            Explore ton quartier, gère ton énergie, ton humeur, ton argent et tes relations.
+            Chaque moment de la journée ouvre des choix différents. Survives à la semaine…
+            et tente de garder le moral.
+          </p>
+          <button id="btnStart" type="button">Commencer ma journée</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="hint">
+        Déplace-toi avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches.
+        Approche-toi d’un lieu et appuie sur <kbd>Espace</kbd> / <kbd>E</kbd>.
+      </div>
+      <div id="phaseHint">Prochaine phase automatique bientôt…</div>
+    </footer>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const TILE = 40;
+  const COLS = 22;
+  const ROWS = 13;
+
+  // 0 sol, 1 mur, 2 herbe, 3 chemin
+  const MAP = [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,2,2,2,2,2,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,1],
+    [1,2,0,0,0,2,3,0,3,2,0,0,0,0,0,2,0,0,0,0,2,1],
+    [1,2,0,0,0,2,3,0,3,2,0,0,0,0,0,2,0,0,0,0,2,1],
+    [1,2,0,0,0,3,3,0,3,3,3,3,3,3,3,3,3,3,0,0,2,1],
+    [1,2,2,2,2,2,3,0,0,0,0,0,0,0,0,2,3,2,2,2,2,1],
+    [1,3,3,3,3,3,3,0,0,0,0,0,0,0,0,2,3,3,3,3,3,1],
+    [1,2,2,2,2,2,3,0,0,0,0,0,0,0,0,2,3,2,2,2,2,1],
+    [1,2,0,0,0,2,3,3,3,3,3,3,3,3,3,3,3,2,0,0,2,1],
+    [1,2,0,0,0,2,3,0,3,2,0,0,0,0,0,2,3,2,0,0,2,1],
+    [1,2,0,0,0,2,3,0,3,2,0,0,0,0,0,2,3,2,0,0,2,1],
+    [1,2,2,2,2,2,3,3,3,2,2,2,2,2,2,2,3,2,2,2,2,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  ];
+
+  const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const PHASES = ["Matin", "Midi", "Après-midi", "Soir", "Nuit"];
+
+  const state = {
+    running: false,
+    dayIndex: 0,
+    phaseIndex: 0,
+    phaseTimer: 0,
+    phaseDuration: 55, // secondes
+    energie: 78,
+    humeur: 70,
+    relations: 55,
+    argent: 120,
+    player: { x: 7.5 * TILE, y: 6.5 * TILE, w: 22, h: 26, speed: 140, facing: 0 },
+    keys: Object.create(null),
+    dialogOpen: false,
+    toastTimer: 0,
+    lastInteract: null,
+    ended: false,
+  };
+
+  const lieux = [
+    {
+      id: "maison",
+      nom: "Chez toi",
+      x: 2.5 * TILE, y: 2.5 * TILE, w: 2.2 * TILE, h: 2.2 * TILE,
+      color: "#6b8cae",
+      label: "Maison",
+      actions: (s) => {
+        const weekend = s.dayIndex >= 5;
+        if (s.phaseIndex === 0) {
+          return {
+            titre: "Réveil",
+            texte: weekend
+              ? "Le week-end commence. Tu peux te lever doucement… ou profiter du canapé."
+              : "Le réveil sonne. Une nouvelle journée de semaine te regarde.",
+            choix: [
+              { label: "Petit-déjeuner équilibré (−8 €, +énergie, +humeur)", apply: () => { spend(8); add("energie", 18); add("humeur", 8); toast("Bon départ."); advancePhase(0.35); } },
+              { label: "Café express et on y va (+un peu d’énergie)", apply: () => { add("energie", 8); add("humeur", -2); toast("Tu es un peu à cran."); advancePhase(0.4); } },
+              { label: "Rester au lit encore un peu (−humeur si semaine)", apply: () => {
+                if (!weekend) { add("humeur", -10); add("energie", 5); toast("Tu es en retard mentalement."); }
+                else { add("energie", 12); add("humeur", 10); toast("Grasse matinée réussie."); }
+                advancePhase(0.45);
+              }},
+            ],
+          };
+        }
+        if (s.phaseIndex === 3 || s.phaseIndex === 4) {
+          return {
+            titre: "Soirée à la maison",
+            texte: "Les murs de ton appart te connaissent bien. Que fais-tu ce soir ?",
+            choix: [
+              { label: "Dormir tôt (grosse récupération)", apply: () => { add("energie", 35); add("humeur", 5); toast("Tu dors comme une pierre."); nextDay(); } },
+              { label: "Séries jusqu’à trop tard (+humeur, −énergie)", apply: () => { add("humeur", 12); add("energie", -18); toast("Une saison de plus…"); advancePhase(0.5); } },
+              { label: "Appeler un proche (+relations, −un peu d’énergie)", apply: () => { add("relations", 14); add("energie", -6); add("humeur", 6); toast("Belle conversation."); advancePhase(0.35); } },
+            ],
+          };
+        }
+        return {
+          titre: "Chez toi",
+          texte: "Tu rentres un moment. Tu peux te poser ou repartir.",
+          choix: [
+            { label: "Faire une sieste (+énergie)", apply: () => { add("energie", 20); add("humeur", 3); toast("Meilleure forme."); } },
+            { label: "Ranger un peu (+humeur)", apply: () => { add("humeur", 8); add("energie", -5); toast("L’appart respire."); } },
+            { label: "Repartir", apply: () => {} },
+          ],
+        };
+      },
+    },
+    {
+      id: "bureau",
+      nom: "Bureau",
+      x: 11.5 * TILE, y: 2.5 * TILE, w: 3.2 * TILE, h: 2.2 * TILE,
+      color: "#7a6b55",
+      label: "Bureau",
+      actions: (s) => {
+        if (s.dayIndex >= 5) {
+          return {
+            titre: "Bureau fermé",
+            texte: "C’est le week-end. La porte est verrouillée. Profite de ta liberté.",
+            choix: [{ label: "Repartir", apply: () => {} }],
+          };
+        }
+        if (s.phaseIndex === 1 || s.phaseIndex === 2) {
+          return {
+            titre: "Au boulot",
+            texte: "Les mails s’empilent. Ton manager passe dans le couloir. Comment tu gères ?",
+            choix: [
+              { label: "Travailler à fond (+argent, −énergie)", apply: () => { add("argent", 45); add("energie", -22); add("humeur", -6); toast("Productivité max."); advancePhase(0.45); } },
+              { label: "Réunion café avec l’équipe (+relations)", apply: () => { add("relations", 10); add("argent", 25); add("energie", -10); add("humeur", 4); toast("Bonne vibe d’équipe."); advancePhase(0.4); } },
+              { label: "Faire le minimum (−humeur boss, +un peu d’argent)", apply: () => { add("argent", 15); add("humeur", -4); add("energie", -8); toast("Journée moyenne."); advancePhase(0.35); } },
+            ],
+          };
+        }
+        if (s.phaseIndex === 0) {
+          return {
+            titre: "Arrivée au bureau",
+            texte: "Les lumières viennent de s’allumer. Tu peux démarrer tôt.",
+            choix: [
+              { label: "Ouvrir les dossiers tout de suite", apply: () => { add("argent", 20); add("energie", -12); toast("Avance prise."); advancePhase(0.3); } },
+              { label: "Papoter à la machine à café", apply: () => { add("relations", 8); add("humeur", 5); add("energie", -4); toast("Le café aide."); } },
+              { label: "Repartir", apply: () => {} },
+            ],
+          };
+        }
+        return {
+          titre: "Bureau",
+          texte: "Presque personne. Tu peux finir un truc ou rentrer.",
+          choix: [
+            { label: "Heures supp (+argent, −énergie/−humeur)", apply: () => { add("argent", 30); add("energie", -15); add("humeur", -8); toast("La paye va le sentir."); } },
+            { label: "Rentrer", apply: () => {} },
+          ],
+        };
+      },
+    },
+    {
+      id: "parc",
+      nom: "Parc",
+      x: 17.2 * TILE, y: 2.4 * TILE, w: 2.6 * TILE, h: 2.4 * TILE,
+      color: "#4f8f62",
+      label: "Parc",
+      actions: (s) => ({
+        titre: "Au parc",
+        texte: s.dayIndex >= 5
+          ? "Le week-end, le parc est vivant. L’air fait du bien."
+          : "Quelques bancs, des arbres, et un peu d’oxygène.",
+        choix: [
+          { label: "Marcher / courir (+énergie un peu, +humeur)", apply: () => { add("humeur", 14); add("energie", s.energie < 40 ? -4 : 6); add("relations", 2); toast("Plein air validé."); advancePhase(0.25); } },
+          { label: "Lire sur un banc (+humeur)", apply: () => { add("humeur", 10); add("energie", 4); toast("Page tournante."); } },
+          { label: "Croiser un ami (+relations)", apply: () => { add("relations", 12); add("humeur", 8); add("energie", -3); toast("Coucou inattendu."); advancePhase(0.2); } },
+          { label: "Repartir", apply: () => {} },
+        ],
+      }),
+    },
+    {
+      id: "cafe",
+      nom: "Café du coin",
+      x: 2.4 * TILE, y: 8.4 * TILE, w: 2.4 * TILE, h: 2.4 * TILE,
+      color: "#b07a45",
+      label: "Café",
+      actions: (s) => ({
+        titre: "Café du coin",
+        texte: "L’odeur du café torréfié. Un refuge entre deux courses.",
+        choix: [
+          { label: "Prendre un café (−4 €, +énergie, +humeur)", apply: () => { if (!spend(4)) return; add("energie", 10); add("humeur", 6); toast("Slurp."); } },
+          { label: "Brunch avec un ami (−18 €, +relations)", apply: () => { if (!spend(18)) return; add("relations", 16); add("humeur", 12); add("energie", 8); toast("On a bien ri."); advancePhase(0.3); } },
+          { label: "Travailler sur ordinateur portable", apply: () => { add("argent", 12); add("energie", -10); add("humeur", -2); toast("Quelques mails envoyés."); } },
+          { label: "Repartir", apply: () => {} },
+        ],
+      }),
+    },
+    {
+      id: "magasin",
+      nom: "Épicerie",
+      x: 17.2 * TILE, y: 8.4 * TILE, w: 2.6 * TILE, h: 2.4 * TILE,
+      color: "#8a6aa0",
+      label: "Épicerie",
+      actions: () => ({
+        titre: "Épicerie",
+        texte: "Rayons, paniers, et la question éternelle : utile ou plaisir ?",
+        choix: [
+          { label: "Courses de base (−22 €, +énergie)", apply: () => { if (!spend(22)) return; add("energie", 16); add("humeur", 4); toast("Frigo sauvé."); advancePhase(0.2); } },
+          { label: "Encas plaisir (−9 €, +humeur)", apply: () => { if (!spend(9)) return; add("humeur", 12); add("energie", 4); toast("Goût sucré."); } },
+          { label: "Juste regarder les prix (−humeur)", apply: () => { add("humeur", -6); toast("Tout a augmenté…"); } },
+          { label: "Repartir", apply: () => {} },
+        ],
+      }),
+    },
+    {
+      id: "amis",
+      nom: "Chez des amis",
+      x: 10.5 * TILE, y: 8.3 * TILE, w: 3 * TILE, h: 2.5 * TILE,
+      color: "#c47a3a",
+      label: "Amis",
+      actions: (s) => {
+        const weekend = s.dayIndex >= 5;
+        return {
+          titre: "Chez des amis",
+          texte: weekend
+            ? "La porte s’ouvre sur des rires. Le week-end appelle la vie sociale."
+            : "Tu peux passer un moment, mais la semaine tire encore un peu.",
+          choix: [
+            { label: "Soirée jeux / discussions (+relations, −énergie)", apply: () => { add("relations", 18); add("humeur", 14); add("energie", -14); if (weekend) add("argent", -8); toast("Souvenirs en stock."); advancePhase(0.4); } },
+            { label: "Aider quelqu’un (+relations)", apply: () => { add("relations", 12); add("humeur", 6); add("energie", -8); toast("Tu as été là."); } },
+            { label: "Décliner poliment et rentrer", apply: () => { add("relations", -4); add("energie", 4); toast("Une autre fois."); } },
+          ],
+        };
+      },
+    },
+  ];
+
+  const el = {
+    clock: document.getElementById("clock"),
+    dayCount: document.getElementById("dayCount"),
+    barEnergie: document.getElementById("barEnergie"),
+    barHumeur: document.getElementById("barHumeur"),
+    barRelations: document.getElementById("barRelations"),
+    valArgent: document.getElementById("valArgent"),
+    overlay: document.getElementById("overlay"),
+    dlgTitle: document.getElementById("dlgTitle"),
+    dlgText: document.getElementById("dlgText"),
+    dlgChoices: document.getElementById("dlgChoices"),
+    toast: document.getElementById("toast"),
+    start: document.getElementById("start"),
+    btnStart: document.getElementById("btnStart"),
+    phaseHint: document.getElementById("phaseHint"),
+  };
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function add(stat, delta) {
+    if (stat === "argent") {
+      state.argent = Math.max(0, Math.round(state.argent + delta));
+    } else {
+      state[stat] = clamp(state[stat] + delta, 0, 100);
+    }
+    refreshHud();
+  }
+  function spend(amount) {
+    if (state.argent < amount) {
+      toast("Pas assez d’argent.");
+      return false;
+    }
+    state.argent -= amount;
+    refreshHud();
+    return true;
+  }
+
+  function refreshHud() {
+    const setBar = (node, value) => {
+      node.style.width = value + "%";
+      node.style.background = value < 25 ? "#b84a4a" : value < 50 ? "#c47a3a" : "#3d9b7a";
+    };
+    setBar(el.barEnergie, state.energie);
+    setBar(el.barHumeur, state.humeur);
+    setBar(el.barRelations, state.relations);
+    el.valArgent.textContent = state.argent + " €";
+    el.clock.textContent = JOURS[state.dayIndex] + " — " + PHASES[state.phaseIndex];
+    el.dayCount.textContent = "Jour " + (state.dayIndex + 1);
+    const left = Math.max(0, Math.ceil(state.phaseDuration - state.phaseTimer));
+    el.phaseHint.textContent = state.ended
+      ? "Partie terminée"
+      : "Phase actuelle : " + PHASES[state.phaseIndex] + " · auto dans ~" + left + "s (ou via tes choix)";
+  }
+
+  let toastHide = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastHide);
+    toastHide = setTimeout(() => el.toast.classList.remove("show"), 2200);
+  }
+
+  function openDialog(data) {
+    state.dialogOpen = true;
+    el.dlgTitle.textContent = data.titre;
+    el.dlgText.textContent = data.texte;
+    el.dlgChoices.innerHTML = "";
+    data.choix.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = (i + 1) + ". " + c.label;
+      if (c.secondary) b.classList.add("secondary");
+      b.addEventListener("click", () => {
+        closeDialog();
+        c.apply();
+        checkEnd();
+      });
+      el.dlgChoices.appendChild(b);
+    });
+    el.overlay.classList.add("open");
+  }
+
+  function closeDialog() {
+    state.dialogOpen = false;
+    el.overlay.classList.remove("open");
+    el.dlgChoices.innerHTML = "";
+  }
+
+  function advancePhase(fraction = 1) {
+    state.phaseTimer += state.phaseDuration * fraction;
+    if (state.phaseTimer >= state.phaseDuration) {
+      state.phaseTimer = 0;
+      state.phaseIndex += 1;
+      if (state.phaseIndex >= PHASES.length) {
+        nextDay();
+      } else {
+        passivePhaseEffects();
+        toast("Il est " + PHASES[state.phaseIndex].toLowerCase() + ".");
+      }
+    }
+    refreshHud();
+  }
+
+  function nextDay() {
+    state.phaseIndex = 0;
+    state.phaseTimer = 0;
+    state.dayIndex += 1;
+    if (state.dayIndex >= JOURS.length) {
+      ending(true);
+      return;
+    }
+    add("energie", 15);
+    toast("Nouveau jour : " + JOURS[state.dayIndex] + ".");
+    refreshHud();
+  }
+
+  function passivePhaseEffects() {
+    // Le temps qui passe fatigue un peu
+    add("energie", state.phaseIndex >= 3 ? -6 : -3);
+    if (state.dayIndex < 5 && state.phaseIndex === 2) add("humeur", -2);
+  }
+
+  function checkEnd() {
+    if (state.ended) return;
+    if (state.energie <= 0) {
+      ending(false, "Tu es à bout de forces. Ton corps a décidé pour toi : pause forcée.");
+    } else if (state.humeur <= 0) {
+      ending(false, "Le moral a touché le fond. Cette semaine t’a trop pris.");
+    }
+  }
+
+  function ending(success, custom) {
+    state.ended = true;
+    state.running = false;
+    const score = Math.round(
+      state.energie * 0.2 + state.humeur * 0.3 + state.relations * 0.3 + Math.min(state.argent, 300) * 0.2
+    );
+    openDialog({
+      titre: success ? "Fin de la semaine" : "Coup de frein",
+      texte: (custom || (success
+        ? "Tu as tenu sept jours dans le flux du quotidien. Pas parfait, mais vivant."
+        : "La partie s’arrête ici.")) +
+        "\n\nÉnergie " + Math.round(state.energie) +
+        " · Humeur " + Math.round(state.humeur) +
+        " · Relations " + Math.round(state.relations) +
+        " · Argent " + state.argent + " €" +
+        "\nScore : " + score + "/100",
+      choix: [
+        {
+          label: "Rejouer",
+          apply: () => resetGame(true),
+        },
+      ],
+    });
+    refreshHud();
+  }
+
+  function resetGame(autoStart) {
+    Object.assign(state, {
+      running: !!autoStart,
+      dayIndex: 0,
+      phaseIndex: 0,
+      phaseTimer: 0,
+      energie: 78,
+      humeur: 70,
+      relations: 55,
+      argent: 120,
+      dialogOpen: false,
+      ended: false,
+      lastInteract: null,
+    });
+    state.player.x = 7.5 * TILE;
+    state.player.y = 6.5 * TILE;
+    closeDialog();
+    if (autoStart) {
+      el.start.classList.add("hidden");
+      toast("Nouvelle partie. Explore les lieux !");
+    }
+    refreshHud();
+  }
+
+  function tileAt(px, py) {
+    const c = Math.floor(px / TILE);
+    const r = Math.floor(py / TILE);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return 1;
+    return MAP[r][c];
+  }
+
+  function solid(tx, ty) {
+    return tileAt(tx, ty) === 1;
+  }
+
+  function tryMove(dx, dy, dt) {
+    const p = state.player;
+    const nx = p.x + dx * p.speed * dt;
+    const ny = p.y + dy * p.speed * dt;
+    const hw = p.w * 0.35;
+    const hh = p.h * 0.35;
+    if (!solid(nx - hw, p.y - hh) && !solid(nx + hw, p.y - hh) &&
+        !solid(nx - hw, p.y + hh) && !solid(nx + hw, p.y + hh)) {
+      p.x = nx;
+    }
+    if (!solid(p.x - hw, ny - hh) && !solid(p.x + hw, ny - hh) &&
+        !solid(p.x - hw, ny + hh) && !solid(p.x + hw, ny + hh)) {
+      p.y = ny;
+    }
+    if (dx !== 0 || dy !== 0) {
+      if (Math.abs(dx) > Math.abs(dy)) p.facing = dx > 0 ? 1 : 3;
+      else p.facing = dy > 0 ? 2 : 0;
+    }
+  }
+
+  function nearLieu() {
+    const p = state.player;
+    for (const l of lieux) {
+      const cx = l.x + l.w / 2;
+      const cy = l.y + l.h / 2;
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      if (dx * dx + dy * dy < (TILE * 1.35) ** 2) return l;
+    }
+    return null;
+  }
+
+  function interact() {
+    if (!state.running || state.dialogOpen || state.ended) return;
+    const l = nearLieu();
+    if (!l) {
+      toast("Approche-toi d’un bâtiment.");
+      return;
+    }
+    openDialog(l.actions(state));
+  }
+
+  function skyColors() {
+    switch (state.phaseIndex) {
+      case 0: return ["#87b5d9", "#d9c58a"]; // matin
+      case 1: return ["#6fa8d8", "#b8d4ea"]; // midi
+      case 2: return ["#5b8fbf", "#c9a66b"]; // après-midi
+      case 3: return ["#3a4d78", "#c47a3a"]; // soir
+      default: return ["#151c2c", "#2a3550"]; // nuit
+    }
+  }
+
+  function draw() {
+    const [c1, c2] = skyColors();
+    const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = MAP[r][c];
+        const x = c * TILE;
+        const y = r * TILE;
+        if (t === 1) {
+          ctx.fillStyle = "#2a3344";
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = "#3a4558";
+          ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+        } else if (t === 2) {
+          ctx.fillStyle = state.phaseIndex >= 4 ? "#24382c" : "#3f7a4e";
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = state.phaseIndex >= 4 ? "#2e4a38" : "#4f915e";
+          ctx.fillRect(x + 8, y + 10, 6, 6);
+          ctx.fillRect(x + 22, y + 20, 5, 5);
+        } else if (t === 3) {
+          ctx.fillStyle = state.phaseIndex >= 4 ? "#3a342c" : "#c2b28a";
+          ctx.fillRect(x, y, TILE, TILE);
+        } else {
+          ctx.fillStyle = state.phaseIndex >= 4 ? "#2a3140" : "#8fa3b8";
+          ctx.fillRect(x, y, TILE, TILE);
+        }
+      }
+    }
+
+    const near = nearLieu();
+    for (const l of lieux) {
+      const highlight = near === l;
+      ctx.fillStyle = l.color;
+      roundRect(ctx, l.x, l.y, l.w, l.h, 8, true, false);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect(l.x, l.y + l.h * 0.55, l.w, l.h * 0.45);
+      // roof hint
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.moveTo(l.x - 4, l.y + 10);
+      ctx.lineTo(l.x + l.w / 2, l.y - 10);
+      ctx.lineTo(l.x + l.w + 4, l.y + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = highlight ? "#fff6d8" : "#f0f4fa";
+      ctx.font = "600 12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(l.label, l.x + l.w / 2, l.y + l.h / 2 + 4);
+
+      if (highlight && !state.dialogOpen) {
+        ctx.strokeStyle = "#ffe08a";
+        ctx.lineWidth = 2;
+        roundRect(ctx, l.x - 3, l.y - 14, l.w + 6, l.h + 18, 10, false, true);
+        ctx.fillStyle = "#ffe08a";
+        ctx.font = "11px Segoe UI, sans-serif";
+        ctx.fillText("Espace / E", l.x + l.w / 2, l.y - 20);
+      }
+    }
+
+    // player
+    const p = state.player;
+    const bob = Math.sin(performance.now() / 140) * (moving() ? 2 : 0);
+    ctx.fillStyle = "#1e2a38";
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + p.h * 0.42, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e8c39a";
+    ctx.fillRect(p.x - 7, p.y - 16 + bob, 14, 12);
+    ctx.fillStyle = "#3d7ec9";
+    ctx.fillRect(p.x - 9, p.y - 4 + bob, 18, 16);
+    ctx.fillStyle = "#2c3f55";
+    ctx.fillRect(p.x - 8, p.y + 12 + bob, 7, 10);
+    ctx.fillRect(p.x + 1, p.y + 12 + bob, 7, 10);
+    ctx.fillStyle = "#2a2a2a";
+    ctx.fillRect(p.x - 8, p.y - 18 + bob, 16, 5);
+
+    // face direction tip
+    ctx.fillStyle = "#1a1a1a";
+    const eyeY = p.y - 12 + bob;
+    if (p.facing === 1) {
+      ctx.fillRect(p.x + 2, eyeY, 2, 2);
+    } else if (p.facing === 3) {
+      ctx.fillRect(p.x - 4, eyeY, 2, 2);
+    } else if (p.facing === 0) {
+      ctx.fillRect(p.x - 3, eyeY - 1, 2, 2);
+      ctx.fillRect(p.x + 1, eyeY - 1, 2, 2);
+    } else {
+      ctx.fillRect(p.x - 3, eyeY + 1, 2, 2);
+      ctx.fillRect(p.x + 1, eyeY + 1, 2, 2);
+    }
+
+    // vignette night
+    if (state.phaseIndex >= 4) {
+      const vg = ctx.createRadialGradient(p.x, p.y, 40, p.x, p.y, 280);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(0,0,0,0.55)");
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function moving() {
+    const k = state.keys;
+    return k.ArrowUp || k.ArrowDown || k.ArrowLeft || k.ArrowRight ||
+      k.z || k.Z || k.w || k.W || k.q || k.Q || k.a || k.A || k.s || k.S || k.d || k.D;
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (state.running && !state.dialogOpen && !state.ended) {
+      let dx = 0, dy = 0;
+      const k = state.keys;
+      if (k.ArrowUp || k.z || k.Z || k.w || k.W) dy -= 1;
+      if (k.ArrowDown || k.s || k.S) dy += 1;
+      if (k.ArrowLeft || k.q || k.Q || k.a || k.A) dx -= 1;
+      if (k.ArrowRight || k.d || k.D) dx += 1;
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy) || 1;
+        tryMove(dx / len, dy / len, dt);
+      }
+
+      state.phaseTimer += dt;
+      if (state.phaseTimer >= state.phaseDuration) {
+        state.phaseTimer = 0;
+        state.phaseIndex += 1;
+        if (state.phaseIndex >= PHASES.length) nextDay();
+        else {
+          passivePhaseEffects();
+          toast("Le temps passe… " + PHASES[state.phaseIndex] + ".");
+        }
+        checkEnd();
+      }
+      refreshHud();
+    }
+
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    state.keys[e.key] = true;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    if (e.key === " " || e.key === "e" || e.key === "E") interact();
+    if (state.dialogOpen && e.key >= "1" && e.key <= "9") {
+      const idx = Number(e.key) - 1;
+      const btn = el.dlgChoices.children[idx];
+      if (btn) btn.click();
+    }
+    if (e.key === "Escape" && state.dialogOpen && !state.ended) closeDialog();
+  });
+  window.addEventListener("keyup", (e) => { state.keys[e.key] = false; });
+
+  // Touch / click move toward point + tap interact
+  let pointerTarget = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!state.running || state.dialogOpen) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const l = nearLieu();
+    if (l) {
+      const cx = l.x + l.w / 2;
+      const cy = l.y + l.h / 2;
+      if ((x - cx) ** 2 + (y - cy) ** 2 < (TILE * 1.6) ** 2) {
+        interact();
+        return;
+      }
+    }
+    pointerTarget = { x, y };
+  });
+  canvas.addEventListener("pointerup", () => { pointerTarget = null; });
+  canvas.addEventListener("pointerleave", () => { pointerTarget = null; });
+
+  const _tryMove = tryMove;
+  // wrap movement to include pointer
+  setInterval(() => {
+    if (!pointerTarget || !state.running || state.dialogOpen || state.ended) return;
+    const p = state.player;
+    let dx = pointerTarget.x - p.x;
+    let dy = pointerTarget.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 8) { pointerTarget = null; return; }
+    dx /= dist; dy /= dist;
+    _tryMove(dx, dy, 0.05);
+  }, 50);
+
+  el.btnStart.addEventListener("click", () => {
+    resetGame(true);
+  });
+
+  refreshHud();
+  requestAnimationFrame(loop);
+})();
+  </script>
+</body>
+</html>

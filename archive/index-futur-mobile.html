@@ -1,0 +1,5014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050814" />
+  <title>NeoVie — Métropole Neon (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #050814;
+      --bg1: #0a1230;
+      --panel: rgba(12, 22, 48, 0.72);
+      --ink: #e8fbff;
+      --muted: #7fd0e8;
+      --cyan: #00f0ff;
+      --magenta: #ff2bd6;
+      --lime: #b8ff3c;
+      --amber: #ffc14a;
+      --danger: #ff4d6d;
+      --glass: rgba(0, 240, 255, 0.08);
+      --line: rgba(0, 240, 255, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      color: var(--ink);
+      font-family: "Rajdhani", "Segoe UI", sans-serif;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 10%, rgba(255, 43, 214, 0.18), transparent 50%),
+        radial-gradient(ellipse 70% 55% at 90% 85%, rgba(0, 240, 255, 0.16), transparent 45%),
+        linear-gradient(160deg, #04070f 0%, #0b1533 45%, #070b1a 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      animation: gridDrift 28s linear infinite;
+      z-index: 0;
+    }
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 0 48px, 48px 0; }
+    }
+    #app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px;
+      gap: 12px;
+    }
+    header {
+      display: grid;
+      gap: 10px;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      font-family: "Orbitron", sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 3vw, 1.55rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cyan), #8af7ff 40%, var(--magenta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.35));
+    }
+    .meta {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+    }
+    .chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 10px var(--lime);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat {
+      position: relative;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 11px;
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.04);
+      min-width: 0;
+    }
+    .stat::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -40% auto;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .stat label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .stat .pct {
+      font-family: "Rajdhani", sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0;
+      color: var(--ink);
+      opacity: 0.85;
+    }
+    .bar {
+      height: 9px;
+      background: rgba(4, 10, 24, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.18);
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+    .stat.money .value {
+      font-family: "Orbitron", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--amber);
+      text-shadow: 0 0 12px rgba(255, 193, 74, 0.45);
+    }
+    main {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 0;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      box-shadow:
+        0 0 0 1px rgba(255, 43, 214, 0.15),
+        0 0 40px rgba(0, 240, 255, 0.18),
+        0 20px 50px rgba(0, 0, 0, 0.45);
+      background: #060b1c;
+    }
+    main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        transparent 48%,
+        rgba(0, 240, 255, 0.03) 50%,
+        transparent 52%,
+        transparent 100%
+      );
+      background-size: 100% 6px;
+      animation: scan 7s linear infinite;
+      opacity: 0.45;
+      mix-blend-mode: screen;
+    }
+    @keyframes scan {
+      from { background-position: 0 0; }
+      to { background-position: 0 120px; }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: auto;
+      cursor: crosshair;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 18, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 16px;
+      z-index: 5;
+    }
+    #overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .dialog {
+      width: min(440px, 100%);
+      background:
+        linear-gradient(145deg, rgba(18, 34, 72, 0.95), rgba(8, 14, 34, 0.96));
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow:
+        0 0 30px rgba(0, 240, 255, 0.2),
+        0 0 60px rgba(255, 43, 214, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: none; }
+    }
+    .dialog h2 {
+      font-family: "Orbitron", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+    }
+    .dialog p {
+      font-size: 1rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      color: #d7f7ff;
+      white-space: pre-line;
+    }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .dlg-freechat {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .dlg-freechat.show { display: flex; }
+    .dlg-freechat .freechat-label {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .dlg-freechat .freechat-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .dlg-freechat textarea {
+      flex: 1;
+      min-height: 64px;
+      resize: vertical;
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(4, 10, 24, 0.9);
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .dlg-freechat textarea:focus {
+      outline: none;
+      border-color: var(--lime);
+      box-shadow: 0 0 14px rgba(184, 255, 60, 0.25);
+    }
+    .dlg-freechat #btnDlgSend {
+      text-align: center;
+      min-width: 88px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+    }
+    .dlg-freechat .freechat-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+    .dlg-shortcuts-label {
+      display: none;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 4px 0 2px;
+      text-align: left;
+    }
+    .dlg-shortcuts-label.show { display: block; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: linear-gradient(120deg, rgba(0, 240, 255, 0.18), rgba(255, 43, 214, 0.12));
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 13px;
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 0 0 rgba(0, 240, 255, 0);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+      filter: brightness(1.08);
+    }
+    button:active { transform: translateY(0); }
+    button.secondary {
+      background: rgba(20, 30, 58, 0.85);
+      border-color: rgba(127, 208, 232, 0.3);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+      box-shadow: none;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      margin: 0 2px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--cyan);
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+    }
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(8, 16, 36, 0.92);
+      border: 1px solid rgba(184, 255, 60, 0.55);
+      color: #eaffc8;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 4;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(184, 255, 60, 0.25);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #start {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(0, 240, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 70% 70%, rgba(255, 43, 214, 0.16), transparent 40%),
+        rgba(3, 7, 18, 0.88);
+      /* Au-dessus du jeu / overlay / toast ; sous le bandeau de mise à jour */
+      z-index: 20;
+      padding: 12px;
+      overflow: hidden;
+    }
+    #start.hidden { display: none; }
+    #btnInGameMenu {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 9;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      background: rgba(8, 16, 36, 0.9);
+      color: var(--ink);
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+      cursor: pointer;
+      text-align: center;
+    }
+    #btnInGameMenu.show { display: inline-flex; }
+    #btnInGameMenu:hover {
+      border-color: var(--lime);
+      box-shadow: 0 0 20px rgba(184, 255, 60, 0.3);
+    }
+    #btnInGameMenu kbd {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+    }
+    .start-card {
+      width: min(480px, 100%);
+      max-height: calc(100% - 8px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      text-align: center;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.55) rgba(4, 10, 24, 0.85);
+      padding-right: 4px;
+    }
+    .start-card::-webkit-scrollbar {
+      width: 8px;
+    }
+    .start-card::-webkit-scrollbar-track {
+      background: rgba(4, 10, 24, 0.85);
+      border-radius: 999px;
+    }
+    .start-card::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.65), rgba(255, 43, 214, 0.45));
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    .start-card .brand {
+      display: block;
+      font-size: clamp(1.4rem, 5vw, 2.1rem);
+      margin-bottom: 6px;
+    }
+    .start-card .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: var(--magenta);
+      text-shadow: 0 0 12px rgba(255, 43, 214, 0.5);
+    }
+    .start-card > p {
+      line-height: 1.45;
+      margin-bottom: 12px;
+      font-size: 0.98rem;
+    }
+    .start-card button {
+      text-align: center;
+      width: 100%;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px;
+      background: linear-gradient(110deg, rgba(0, 240, 255, 0.35), rgba(255, 43, 214, 0.28));
+    }
+    .start-card button.primary-cta {
+      animation: ctaGlow 2.4s ease-in-out infinite;
+      margin-bottom: 4px;
+    }
+    .menu-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .save-summary {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 255, 60, 0.35);
+      background: rgba(184, 255, 60, 0.08);
+      color: #eaffc8;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      display: none;
+    }
+    .save-summary.show { display: block; }
+    .dropzone {
+      margin-top: 10px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.05);
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--lime);
+      background: rgba(184, 255, 60, 0.1);
+      color: #eaffc8;
+    }
+    .save-hint {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      opacity: 0.75;
+      line-height: 1.35;
+    }
+    .start-card.dialog {
+      /* garde le look dialog, mais autorise le scroll interne */
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .api-box {
+      margin-top: 12px;
+      margin-bottom: 4px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(0, 240, 255, 0.05);
+      text-align: left;
+    }
+    .api-box h3 {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .api-box label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 6px 0 3px;
+    }
+    .api-box input, .api-box select {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(4, 10, 24, 0.85);
+      color: var(--ink);
+    }
+    .api-box .api-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .api-box .api-row button {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+    }
+    .api-status {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .api-status.ok { color: var(--lime); }
+    .api-status.err { color: #ff8fa3; }
+    #updateBanner {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 12px;
+      /* Toujours la couche UI la plus haute (au-dessus du menu Échap) */
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(184, 255, 60, 0.55);
+      background: linear-gradient(120deg, rgba(8, 18, 36, 0.94), rgba(18, 40, 28, 0.92));
+      box-shadow: 0 0 24px rgba(184, 255, 60, 0.22);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+      animation: updateIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #updateBanner.show { display: flex; }
+    #updateBanner .update-copy {
+      flex: 1;
+      min-width: 180px;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      color: #eaffc8;
+    }
+    #updateBanner .update-copy strong {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime);
+      display: block;
+      margin-bottom: 2px;
+    }
+    #updateBanner .update-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #updateBanner button {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    #updateBanner button.primary-cta {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      background: linear-gradient(110deg, rgba(184, 255, 60, 0.35), rgba(0, 240, 255, 0.28));
+      border-color: rgba(184, 255, 60, 0.55);
+      animation: none;
+    }
+    @keyframes updateIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes ctaGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(255, 43, 214, 0.35); }
+    }
+    .phase-track {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .phase-track span {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+    .phase-track span.on {
+      background: rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+    }
+    .phase-track span.on::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      transform-origin: left;
+      transform: scaleX(var(--p, 0));
+    }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .brand { font-size: 1.05rem; }
+    }
+
+    /* ===== Mobile / tactile NeoVie ===== */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      min-height: 100svh;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+    body.touch-ui {
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+    }
+    body.touch-ui #app {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding: 8px;
+      gap: 8px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    body.touch-ui header { gap: 6px; }
+    body.touch-ui .brand {
+      font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+    }
+    body.touch-ui .meta { font-size: 0.88rem; }
+    body.touch-ui .chip {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+    body.touch-ui .stats { gap: 6px; }
+    body.touch-ui .stat { padding: 8px 10px; border-radius: 12px; }
+    body.touch-ui main {
+      border-radius: 14px;
+      min-height: 42vh;
+    }
+    body.touch-ui footer {
+      font-size: 0.82rem;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+    body.touch-ui .hint kbd { display: none; }
+    body.touch-ui .hint::after {
+      content: "Pad + Interagir / Menu";
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    body.touch-ui button,
+    body.touch-ui .start-card button,
+    body.touch-ui .api-box .api-row button,
+    body.touch-ui #updateBanner button {
+      min-height: 44px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    body.touch-ui button:hover {
+      transform: none;
+      filter: none;
+      box-shadow: none;
+    }
+    body.touch-ui button:active,
+    body.touch-ui button.pressed {
+      transform: scale(0.98);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.28);
+      filter: brightness(1.08);
+    }
+    body.touch-ui #btnInGameMenu {
+      top: max(10px, env(safe-area-inset-top, 0px));
+      right: max(10px, env(safe-area-inset-right, 0px));
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 14px;
+      font-size: 0.75rem;
+    }
+    body.touch-ui #btnInGameMenu kbd { display: none; }
+    body.touch-ui #overlay {
+      align-items: flex-end;
+      padding: 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    }
+    body.touch-ui .dialog {
+      width: min(520px, 100%);
+      max-height: min(78dvh, 640px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 16px;
+      border-radius: 16px;
+    }
+    body.touch-ui .dialog h2 { font-size: 1.05rem; }
+    body.touch-ui .dialog p { font-size: 1.02rem; line-height: 1.4; }
+    body.touch-ui .choices { gap: 10px; }
+    body.touch-ui .choices button {
+      min-height: 48px;
+      font-size: 1rem;
+      text-align: left;
+    }
+    body.touch-ui .dlg-freechat .freechat-row {
+      flex-direction: column;
+    }
+    body.touch-ui .dlg-freechat textarea {
+      min-height: 88px;
+      font-size: 16px; /* évite le zoom iOS */
+      border-radius: 12px;
+    }
+    body.touch-ui .dlg-freechat #btnDlgSend {
+      width: 100%;
+      min-height: 48px;
+      min-width: 0;
+    }
+    body.touch-ui .dlg-freechat .freechat-hint {
+      font-size: 0.8rem;
+    }
+    body.touch-ui #start {
+      padding: 8px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      align-items: flex-end;
+    }
+    body.touch-ui .start-card {
+      width: min(560px, 100%);
+      max-height: calc(100% - 4px);
+      padding: 16px;
+      text-align: left;
+    }
+    body.touch-ui .start-card .brand {
+      text-align: center;
+      font-size: clamp(1.35rem, 7vw, 1.9rem);
+    }
+    body.touch-ui .start-card .tag,
+    body.touch-ui .start-card > p {
+      text-align: center;
+    }
+    body.touch-ui .start-card button {
+      font-size: 0.9rem;
+      min-height: 48px;
+    }
+    body.touch-ui .api-box input,
+    body.touch-ui .api-box select {
+      min-height: 44px;
+      font-size: 16px;
+      padding: 10px 12px;
+    }
+    body.touch-ui .api-box .api-row button {
+      min-width: 0;
+      flex: 1 1 40%;
+    }
+    body.touch-ui .dropzone {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    body.touch-ui #updateBanner {
+      left: max(8px, env(safe-area-inset-left, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+      top: max(8px, env(safe-area-inset-top, 0px));
+      z-index: 100;
+    }
+    body.touch-ui #updateBanner button { min-height: 44px; }
+    body.touch-ui #toast {
+      bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 96px));
+      font-size: 0.95rem;
+      padding: 10px 14px;
+    }
+
+    #touchControls {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      padding:
+        max(10px, env(safe-area-inset-top, 0px))
+        max(10px, env(safe-area-inset-right, 0px))
+        max(12px, env(safe-area-inset-bottom, 0px))
+        max(10px, env(safe-area-inset-left, 0px));
+    }
+    body.touch-ui #touchControls.show {
+      display: block;
+    }
+    body.touch-ui.menu-open #touchControls,
+    body.touch-ui.dialog-open #touchControls {
+      opacity: 0.22;
+    }
+    .touch-stick {
+      position: absolute;
+      left: max(12px, env(safe-area-inset-left, 0px));
+      bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(6, 12, 28, 0.42);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+    .touch-stick .stick-base {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 240, 255, 0.28);
+    }
+    .touch-stick .stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      margin: -27px 0 0 -27px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 240, 255, 0.65);
+      background: radial-gradient(circle at 35% 30%, rgba(0, 240, 255, 0.55), rgba(255, 43, 214, 0.28) 70%, rgba(8, 16, 36, 0.9));
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+      transition: box-shadow 0.12s ease;
+    }
+    .touch-stick.active .stick-knob {
+      box-shadow: 0 0 24px rgba(184, 255, 60, 0.45);
+      border-color: var(--lime);
+    }
+    .touch-actions {
+      position: absolute;
+      right: max(12px, env(safe-area-inset-right, 0px));
+      bottom: max(18px, env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: auto;
+      align-items: flex-end;
+    }
+    .touch-actions button {
+      min-width: 76px;
+      min-height: 76px;
+      width: 76px;
+      border-radius: 50%;
+      text-align: center;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      padding: 8px;
+      background: rgba(8, 16, 36, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+      color: var(--ink);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .touch-actions #btnTouchInteract {
+      width: 88px;
+      height: 88px;
+      min-width: 88px;
+      min-height: 88px;
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.32), rgba(255, 43, 214, 0.24));
+      border-color: rgba(184, 255, 60, 0.55);
+      font-size: 0.68rem;
+    }
+    .touch-actions #btnTouchMenu {
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      min-height: 64px;
+      font-size: 0.58rem;
+      opacity: 0.92;
+    }
+    .touch-actions button:active,
+    .touch-actions button.pressed {
+      transform: scale(0.96);
+      filter: brightness(1.12);
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      body.touch-ui header .stats { display: none; }
+      body.touch-ui header .phase-track { display: none; }
+      body.touch-ui footer { display: none; }
+      body.touch-ui #app { padding: 4px 6px; gap: 4px; }
+      .touch-stick { width: 112px; height: 112px; }
+      .touch-stick .stick-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+      .touch-actions #btnTouchInteract { width: 72px; height: 72px; min-width: 72px; min-height: 72px; }
+    }
+  </style>
+</head>
+<body class="touch-ui">
+  <div id="app">
+    <header>
+      <div class="brand-row">
+        <div>
+          <div class="brand">NeoVie</div>
+          <div class="meta" id="clock">Lundi — Matin</div>
+        </div>
+        <div class="chip"><span class="dot"></span><span id="dayCount">Jour 1</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <label>Énergie <span class="pct" id="pctEnergie">78%</span></label>
+          <div class="bar"><span id="barEnergie"></span></div>
+        </div>
+        <div class="stat">
+          <label>Humeur <span class="pct" id="pctHumeur">70%</span></label>
+          <div class="bar"><span id="barHumeur"></span></div>
+        </div>
+        <div class="stat">
+          <label>Relations <span class="pct" id="pctRelations">55%</span></label>
+          <div class="bar"><span id="barRelations"></span></div>
+        </div>
+        <div class="stat money">
+          <label>Crédits</label>
+          <div class="value" id="valArgent">120 €</div>
+        </div>
+      </div>
+      <div class="phase-track" id="phaseTrack" aria-hidden="true">
+        <span data-i="0"></span><span data-i="1"></span><span data-i="2"></span><span data-i="3"></span><span data-i="4"></span>
+      </div>
+    </header>
+
+    <main>
+      <canvas id="game" width="880" height="520"></canvas>
+      <button type="button" id="btnInGameMenu" title="Ouvrir le menu">Menu</button>
+      <div id="touchControls" aria-hidden="true">
+        <div class="touch-stick" id="touchStick" role="application" aria-label="Pad directionnel">
+          <div class="stick-base"></div>
+          <div class="stick-knob" id="touchKnob"></div>
+        </div>
+        <div class="touch-actions">
+          <button type="button" id="btnTouchMenu" title="Menu">Menu</button>
+          <button type="button" id="btnTouchInteract" title="Interagir">Interagir</button>
+        </div>
+      </div>
+      <div id="toast"></div>
+      <div id="overlay">
+        <div class="dialog">
+          <h2 id="dlgTitle"></h2>
+          <p id="dlgText"></p>
+          <div class="dlg-freechat" id="dlgFreeChat">
+            <div class="freechat-label">Ta réplique</div>
+            <div class="freechat-row">
+              <textarea id="dlgChatInput" maxlength="240" placeholder="Écris ce que tu veux dire à cet habitant…"></textarea>
+              <button type="button" id="btnDlgSend">Envoyer</button>
+            </div>
+            <div class="freechat-hint">Envoie avec le bouton · options ci-dessous = raccourcis</div>
+          </div>
+          <div class="dlg-shortcuts-label" id="dlgShortcutsLabel">Raccourcis</div>
+          <div class="choices" id="dlgChoices"></div>
+        </div>
+      </div>
+      <div id="start">
+        <div class="start-card dialog" id="startCard">
+          <span class="brand">NeoVie</span>
+          <div class="tag">MÉTROPOLE NEON · v3.5</div>
+          <p>
+            Métropole néon élargie : résidentiel, travail, campus, commerces, parc, nightlife, port.
+            Bâtiments en faux 3D détaillé. Sauvegarde fichier texte + reprise auto.
+          </p>
+          <div class="save-summary" id="saveSummary"></div>
+          <div class="menu-actions">
+            <button id="btnResume" type="button" class="primary-cta" hidden>Continuer / Reprendre</button>
+            <button id="btnStart" type="button" class="primary-cta">Nouvelle partie</button>
+            <button id="btnLoadFile" type="button" class="secondary">Charger une sauvegarde (.txt)</button>
+            <button id="btnPickSaveFile" type="button" class="secondary">Choisir le fichier de sauvegarde auto</button>
+            <button id="btnExportSave" type="button" class="secondary" hidden>Exporter la sauvegarde (.txt)</button>
+          </div>
+          <div class="dropzone" id="dropzone">Glisse ici un fichier <strong>neovie-save.txt</strong> pour charger</div>
+          <p class="save-hint" id="saveHint">Sauvegarde auto locale + fichier texte (File System Access ou export).</p>
+          <div class="api-box" id="apiBox">
+            <h3>Dialogues PNJ · LLM</h3>
+            <label for="apiKeyInput">Clé API (stockée localement dans le navigateur)</label>
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-… ou clé compatible OpenAI" />
+            <label for="apiBaseInput">URL de base</label>
+            <input id="apiBaseInput" type="url" placeholder="https://api.openai.com/v1" />
+            <label for="apiModelInput">Modèle</label>
+            <input id="apiModelInput" type="text" placeholder="gpt-4o-mini" list="apiModelList" />
+            <datalist id="apiModelList">
+              <option value="gpt-4o-mini"></option>
+              <option value="gpt-4o"></option>
+              <option value="gpt-3.5-turbo"></option>
+            </datalist>
+            <div class="api-row">
+              <button type="button" id="btnSaveApi" class="secondary">Enregistrer</button>
+              <button type="button" id="btnClearApi" class="secondary">Effacer la clé</button>
+              <button type="button" id="btnTestApi" class="secondary">Tester</button>
+            </div>
+            <div class="api-status" id="apiStatus">Sans clé : dialogues pré-écrits (repli).</div>
+          </div>
+          <input id="fileInput" type="file" accept=".txt,text/plain" hidden />
+        </div>
+      </div>
+      <div id="updateBanner" role="status" aria-live="polite">
+        <div class="update-copy">
+          <strong>Nouvelle version</strong>
+          <span id="updateBannerText">Une mise à jour du jeu est prête. Recharge quand tu veux — ta partie peut être reprise via la sauvegarde.</span>
+        </div>
+        <div class="update-actions">
+          <button type="button" id="btnUpdateLater" class="secondary">Plus tard</button>
+          <button type="button" id="btnUpdateNow" class="primary-cta">Recharger</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="hint" id="controlHint">
+        Ville : <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>.
+        Hub / PNJ : <kbd>Espace</kbd>.
+        Véhicule : <kbd>Espace</kbd> pour descendre.
+        Menu : <kbd>Échap</kbd>.
+      </div>
+      <div id="phaseHint">Synchronisation de phase…</div>
+    </footer>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const TILE = 40;
+  const COLS = 68;
+  const ROWS = 48;
+  const WORLD_W = COLS * TILE;
+  const WORLD_H = ROWS * TILE;
+
+  // 0 plaza, 1 mur, 2 parc, 3 route, 4 résidentiel, 5 commerce, 6 bureau, 7 campus, 8 port, 9 nightlife
+  const MAP = buildMap();
+
+  const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const PHASES = ["Matin", "Midi", "Après-midi", "Soir", "Nuit"];
+
+  const DISTRICTS = [
+    { name: "RÉSIDENTIEL", x: 5 * TILE, y: 3.5 * TILE, color: "#00f0ff" },
+    { name: "TRAVAIL", x: 30 * TILE, y: 3.5 * TILE, color: "#ffc14a" },
+    { name: "CAMPUS", x: 52 * TILE, y: 3.5 * TILE, color: "#6ecbff" },
+    { name: "COMMERCES", x: 5 * TILE, y: 22 * TILE, color: "#ff7a3c" },
+    { name: "PARC", x: 30 * TILE, y: 22 * TILE, color: "#b8ff3c" },
+    { name: "NIGHTLIFE", x: 52 * TILE, y: 22 * TILE, color: "#ff2bd6" },
+    { name: "PORT", x: 24 * TILE, y: 39 * TILE, color: "#3dd6c6" },
+  ];
+
+  const SAVE_VERSION = 1;
+  const SAVE_LS_KEY = "neovie.save.v1";
+  const SAVE_HANDLE_DB = "neovie-fs";
+  const SAVE_HANDLE_STORE = "handles";
+  const SAVE_HANDLE_KEY = "autosave";
+  const SAVE_FILENAME = "neovie-save.txt";
+
+  const state = {
+    running: false,
+    dayIndex: 0,
+    phaseIndex: 0,
+    phaseTimer: 0,
+    phaseDuration: 55,
+    energie: 78,
+    humeur: 70,
+    relations: 55,
+    argent: 120,
+    player: {
+      x: 8 * TILE,
+      y: 10 * TILE,
+      w: 22,
+      h: 26,
+      speed: 165,
+      facing: 2,
+      angle: Math.PI / 2,
+      angleTarget: Math.PI / 2,
+    },
+    cam: { x: 0, y: 0 },
+    keys: Object.create(null),
+    dialogOpen: false,
+    ended: false,
+    paused: false,
+    sessionActive: false,
+    mountedVehicleId: null,
+    walkSpeed: 165,
+    particles: [],
+    trail: [],
+    exploredDistricts: {},
+    hubsVisited: {},
+    npcMet: {},
+    playTimeSec: 0,
+  };
+
+  const saveIO = {
+    fileHandle: null,
+    lastWriteAt: 0,
+    writing: false,
+    dirty: false,
+  };
+
+  const actionsHome = (s) => {
+    const weekend = s.dayIndex >= 5;
+    if (s.phaseIndex === 0) {
+      return {
+        titre: "Réveil",
+        texte: weekend
+          ? "Le week-end commence. Tu peux te lever doucement… ou profiter du canapé."
+          : "Le réveil sonne. Une nouvelle journée de semaine te regarde.",
+        choix: [
+          { label: "Petit-déjeuner équilibré (−8 €, +énergie, +humeur)", apply: () => { spend(8); add("energie", 18); add("humeur", 8); toast("Bon départ."); advancePhase(0.35); } },
+          { label: "Café express et on y va (+un peu d’énergie)", apply: () => { add("energie", 8); add("humeur", -2); toast("Tu es un peu à cran."); advancePhase(0.4); } },
+          { label: "Rester au lit encore un peu (−humeur si semaine)", apply: () => {
+            if (!weekend) { add("humeur", -10); add("energie", 5); toast("Tu es en retard mentalement."); }
+            else { add("energie", 12); add("humeur", 10); toast("Grasse matinée réussie."); }
+            advancePhase(0.45);
+          }},
+        ],
+      };
+    }
+    if (s.phaseIndex === 3 || s.phaseIndex === 4) {
+      return {
+        titre: "Soirée à la maison",
+        texte: "Les murs de ton appart te connaissent bien. Que fais-tu ce soir ?",
+        choix: [
+          { label: "Dormir tôt (grosse récupération)", apply: () => { add("energie", 35); add("humeur", 5); toast("Tu dors comme une pierre."); nextDay(); } },
+          { label: "Séries jusqu’à trop tard (+humeur, −énergie)", apply: () => { add("humeur", 12); add("energie", -18); toast("Une saison de plus…"); advancePhase(0.5); } },
+          { label: "Appeler un proche (+relations, −un peu d’énergie)", apply: () => { add("relations", 14); add("energie", -6); add("humeur", 6); toast("Belle conversation."); advancePhase(0.35); } },
+        ],
+      };
+    }
+    return {
+      titre: "Chez toi",
+      texte: "Tu rentres un moment. Tu peux te poser ou repartir.",
+      choix: [
+        { label: "Faire une sieste (+énergie)", apply: () => { add("energie", 20); add("humeur", 3); toast("Meilleure forme."); } },
+        { label: "Ranger un peu (+humeur)", apply: () => { add("humeur", 8); add("energie", -5); toast("L’appart respire."); } },
+        { label: "Repartir", apply: () => {}, secondary: true },
+      ],
+    };
+  };
+
+  const actionsBureau = (s) => {
+    if (s.dayIndex >= 5) {
+      return {
+        titre: "Bureau fermé",
+        texte: "C’est le week-end. La porte est verrouillée. Profite de ta liberté.",
+        choix: [{ label: "Repartir", apply: () => {}, secondary: true }],
+      };
+    }
+    if (s.phaseIndex === 1 || s.phaseIndex === 2) {
+      return {
+        titre: "Au boulot",
+        texte: "Les mails s’empilent. Ton manager passe dans le couloir. Comment tu gères ?",
+        choix: [
+          { label: "Travailler à fond (+argent, −énergie)", apply: () => { add("argent", 45); add("energie", -22); add("humeur", -6); toast("Productivité max."); advancePhase(0.45); } },
+          { label: "Réunion café avec l’équipe (+relations)", apply: () => { add("relations", 10); add("argent", 25); add("energie", -10); add("humeur", 4); toast("Bonne vibe d’équipe."); advancePhase(0.4); } },
+          { label: "Faire le minimum (−humeur boss, +un peu d’argent)", apply: () => { add("argent", 15); add("humeur", -4); add("energie", -8); toast("Journée moyenne."); advancePhase(0.35); } },
+        ],
+      };
+    }
+    if (s.phaseIndex === 0) {
+      return {
+        titre: "Arrivée au bureau",
+        texte: "Les lumières viennent de s’allumer. Tu peux démarrer tôt.",
+        choix: [
+          { label: "Ouvrir les dossiers tout de suite", apply: () => { add("argent", 20); add("energie", -12); toast("Avance prise."); advancePhase(0.3); } },
+          { label: "Papoter à la machine à café", apply: () => { add("relations", 8); add("humeur", 5); add("energie", -4); toast("Le café aide."); } },
+          { label: "Repartir", apply: () => {}, secondary: true },
+        ],
+      };
+    }
+    return {
+      titre: "Bureau",
+      texte: "Presque personne. Tu peux finir un truc ou rentrer.",
+      choix: [
+        { label: "Heures supp (+argent, −énergie/−humeur)", apply: () => { add("argent", 30); add("energie", -15); add("humeur", -8); toast("La paye va le sentir."); } },
+        { label: "Rentrer", apply: () => {}, secondary: true },
+      ],
+    };
+  };
+
+  const actionsParc = (s) => ({
+    titre: "Au parc",
+    texte: s.dayIndex >= 5
+      ? "Le week-end, le parc est vivant. L’air fait du bien."
+      : "Quelques bancs, des arbres, et un peu d’oxygène.",
+    choix: [
+      { label: "Marcher / courir (+énergie un peu, +humeur)", apply: () => { add("humeur", 14); add("energie", s.energie < 40 ? -4 : 6); add("relations", 2); toast("Plein air validé."); advancePhase(0.25); } },
+      { label: "Lire sur un banc (+humeur)", apply: () => { add("humeur", 10); add("energie", 4); toast("Page tournante."); } },
+      { label: "Croiser un ami (+relations)", apply: () => { add("relations", 12); add("humeur", 8); add("energie", -3); toast("Coucou inattendu."); advancePhase(0.2); } },
+      { label: "Repartir", apply: () => {}, secondary: true },
+    ],
+  });
+
+  const actionsCafe = () => ({
+    titre: "Café du coin",
+    texte: "L’odeur du café torréfié. Un refuge entre deux courses.",
+    choix: [
+      { label: "Prendre un café (−4 €, +énergie, +humeur)", apply: () => { if (!spend(4)) return; add("energie", 10); add("humeur", 6); toast("Slurp."); } },
+      { label: "Brunch avec un ami (−18 €, +relations)", apply: () => { if (!spend(18)) return; add("relations", 16); add("humeur", 12); add("energie", 8); toast("On a bien ri."); advancePhase(0.3); } },
+      { label: "Travailler sur ordinateur portable", apply: () => { add("argent", 12); add("energie", -10); add("humeur", -2); toast("Quelques mails envoyés."); } },
+      { label: "Repartir", apply: () => {}, secondary: true },
+    ],
+  });
+
+  const actionsShop = () => ({
+    titre: "Épicerie",
+    texte: "Rayons, paniers, et la question éternelle : utile ou plaisir ?",
+    choix: [
+      { label: "Courses de base (−22 €, +énergie)", apply: () => { if (!spend(22)) return; add("energie", 16); add("humeur", 4); toast("Frigo sauvé."); advancePhase(0.2); } },
+      { label: "Encas plaisir (−9 €, +humeur)", apply: () => { if (!spend(9)) return; add("humeur", 12); add("energie", 4); toast("Goût sucré."); } },
+      { label: "Juste regarder les prix (−humeur)", apply: () => { add("humeur", -6); toast("Tout a augmenté…"); } },
+      { label: "Repartir", apply: () => {}, secondary: true },
+    ],
+  });
+
+  const actionsAmis = (s) => {
+    const weekend = s.dayIndex >= 5;
+    return {
+      titre: "Chez des amis",
+      texte: weekend
+        ? "La porte s’ouvre sur des rires. Le week-end appelle la vie sociale."
+        : "Tu peux passer un moment, mais la semaine tire encore un peu.",
+      choix: [
+        { label: "Soirée jeux / discussions (+relations, −énergie)", apply: () => { add("relations", 18); add("humeur", 14); add("energie", -14); if (weekend) add("argent", -8); toast("Souvenirs en stock."); advancePhase(0.4); } },
+        { label: "Aider quelqu’un (+relations)", apply: () => { add("relations", 12); add("humeur", 6); add("energie", -8); toast("Tu as été là."); } },
+        { label: "Décliner poliment et rentrer", apply: () => { add("relations", -4); add("energie", 4); toast("Une autre fois."); } },
+      ],
+    };
+  };
+
+  const actionsDeco = (label) => () => ({
+    titre: label,
+    texte: "Un bâtiment du quartier. Rien d’urgent ici — continue ton exploration.",
+    choix: [{ label: "Continuer", apply: () => {}, secondary: true }],
+  });
+
+  /** @type {Array<object>} */
+  const buildings = [];
+
+  function addBuilding(b) {
+    buildings.push(b);
+    return b;
+  }
+
+  function tc(c, r) { return { x: c * TILE, y: r * TILE }; }
+
+  // --- Résidentiel ---
+  addBuilding({ id: "maison", label: "Chez toi", kind: "home", style: "house", variant: 2, interactive: true,
+    x: 5 * TILE, y: 6 * TILE, w: 2.6 * TILE, d: 2.3 * TILE, h: 58,
+    neon: "#00f0ff", accent: "#7af7ff", actions: actionsHome });
+  addBuilding({ id: "h2", label: "Maison A", kind: "home", style: "house", variant: 0, interactive: true,
+    x: 9.2 * TILE, y: 5.4 * TILE, w: 2.2 * TILE, d: 2.05 * TILE, h: 44,
+    neon: "#3de0ff", accent: "#a8f4ff", actions: actionsDeco("Maison voisine") });
+  addBuilding({ id: "h3", label: "Maison B", kind: "home", style: "house", variant: 1, interactive: true,
+    x: 13.2 * TILE, y: 6.1 * TILE, w: 2.4 * TILE, d: 2.15 * TILE, h: 50,
+    neon: "#5ce1ff", accent: "#c5f8ff", actions: actionsDeco("Pavillon néon") });
+  addBuilding({ id: "h4", label: "Maison C", kind: "home", style: "house", variant: 0, interactive: true,
+    x: 5.1 * TILE, y: 10.6 * TILE, w: 2.15 * TILE, d: 2 * TILE, h: 42,
+    neon: "#00d4e8", accent: "#8ef0ff", actions: actionsDeco("Studio Capsule") });
+  addBuilding({ id: "amis", label: "Amis", kind: "home", style: "house", variant: 2, interactive: true,
+    x: 12 * TILE, y: 10.7 * TILE, w: 2.9 * TILE, d: 2.45 * TILE, h: 54,
+    neon: "#7a6cff", accent: "#b3aaff", actions: actionsAmis });
+  addBuilding({ id: "h5", label: "Maison D", kind: "home", style: "house", variant: 1, interactive: true,
+    x: 17.1 * TILE, y: 5.7 * TILE, w: 2.3 * TILE, d: 2.1 * TILE, h: 48,
+    neon: "#2ad7ff", accent: "#9af3ff", actions: actionsDeco("Maison D") });
+  addBuilding({ id: "h6", label: "Loft", kind: "home", style: "loft", variant: 2, interactive: true,
+    x: 17.2 * TILE, y: 10.2 * TILE, w: 2.7 * TILE, d: 2.35 * TILE, h: 62,
+    neon: "#66e7ff", accent: "#d2fbff", actions: actionsDeco("Loft Hexa") });
+
+  // --- Travail ---
+  addBuilding({ id: "bureau", label: "Bureau", kind: "office", style: "tower", variant: 2, interactive: true,
+    x: 28.5 * TILE, y: 5.2 * TILE, w: 3.3 * TILE, d: 2.7 * TILE, h: 88,
+    neon: "#ffc14a", accent: "#ffe29a", actions: actionsBureau });
+  addBuilding({ id: "o2", label: "Tour A", kind: "office", style: "tower", variant: 1, interactive: true,
+    x: 33.5 * TILE, y: 4.6 * TILE, w: 2.5 * TILE, d: 2.3 * TILE, h: 108,
+    neon: "#ffb020", accent: "#ffd78a", actions: actionsDeco("Tour Apex") });
+  addBuilding({ id: "o3", label: "Tour B", kind: "office", style: "tower", variant: 0, interactive: true,
+    x: 37.8 * TILE, y: 5.3 * TILE, w: 2.3 * TILE, d: 2.1 * TILE, h: 78,
+    neon: "#ff9800", accent: "#ffcc80", actions: actionsDeco("Tour Pulse") });
+  addBuilding({ id: "o4", label: "Labo", kind: "office", style: "lab", variant: 2, interactive: true,
+    x: 28.8 * TILE, y: 10.3 * TILE, w: 2.9 * TILE, d: 2.35 * TILE, h: 70,
+    neon: "#ffd166", accent: "#fff0b3", actions: actionsDeco("Labo Synapse") });
+  addBuilding({ id: "o5", label: "HQ", kind: "office", style: "tower", variant: 1, interactive: true,
+    x: 34.2 * TILE, y: 10 * TILE, w: 3.5 * TILE, d: 2.55 * TILE, h: 118,
+    neon: "#ffb347", accent: "#ffe0a8", actions: actionsDeco("Quartier HQ") });
+  addBuilding({ id: "o6", label: "Cowork", kind: "office", style: "lab", variant: 0, interactive: true,
+    x: 40 * TILE, y: 9.7 * TILE, w: 2.7 * TILE, d: 2.25 * TILE, h: 64,
+    neon: "#ffcc33", accent: "#ffeb99", actions: actionsDeco("Cowork Orbit") });
+
+  // --- Campus (nouveau) ---
+  addBuilding({ id: "c1", label: "Fac", kind: "campus", style: "campus", variant: 2, interactive: true,
+    x: 50 * TILE, y: 5 * TILE, w: 3.4 * TILE, d: 2.8 * TILE, h: 72,
+    neon: "#6ecbff", accent: "#b8e7ff", actions: actionsDeco("Faculté Orbit") });
+  addBuilding({ id: "c2", label: "Bibli", kind: "campus", style: "campus", variant: 1, interactive: true,
+    x: 55 * TILE, y: 5.5 * TILE, w: 2.8 * TILE, d: 2.4 * TILE, h: 60,
+    neon: "#4db8ff", accent: "#a6dcff", actions: actionsDeco("Bibliothèque") });
+  addBuilding({ id: "c3", label: "Amphi", kind: "campus", style: "campus", variant: 0, interactive: true,
+    x: 50.5 * TILE, y: 10.2 * TILE, w: 3.6 * TILE, d: 2.6 * TILE, h: 52,
+    neon: "#80d4ff", accent: "#d0efff", actions: actionsDeco("Amphithéâtre") });
+  addBuilding({ id: "c4", label: "Labo U", kind: "campus", style: "lab", variant: 2, interactive: true,
+    x: 56 * TILE, y: 10.4 * TILE, w: 2.6 * TILE, d: 2.2 * TILE, h: 66,
+    neon: "#39a9ff", accent: "#9ad2ff", actions: actionsDeco("Labo Univ") });
+  addBuilding({ id: "c5", label: "Résidence", kind: "campus", style: "loft", variant: 1, interactive: true,
+    x: 60.5 * TILE, y: 6 * TILE, w: 2.5 * TILE, d: 2.3 * TILE, h: 80,
+    neon: "#99ddff", accent: "#e6f7ff", actions: actionsDeco("Résidence étudiante") });
+
+  // --- Commerces ---
+  addBuilding({ id: "cafe", label: "Café", kind: "shop", style: "shop", variant: 1, interactive: true,
+    x: 5 * TILE, y: 21.5 * TILE, w: 2.7 * TILE, d: 2.35 * TILE, h: 46,
+    neon: "#ff7a3c", accent: "#ffb08a", actions: actionsCafe });
+  addBuilding({ id: "magasin", label: "Épicerie", kind: "shop", style: "shop", variant: 2, interactive: true,
+    x: 9.5 * TILE, y: 21.5 * TILE, w: 2.9 * TILE, d: 2.45 * TILE, h: 50,
+    neon: "#ff2bd6", accent: "#ff9ae8", actions: actionsShop });
+  addBuilding({ id: "s3", label: "Boutique", kind: "shop", style: "shop", variant: 0, interactive: true,
+    x: 14.5 * TILE, y: 21.7 * TILE, w: 2.4 * TILE, d: 2.15 * TILE, h: 42,
+    neon: "#ff5ec8", accent: "#ffb3e6", actions: actionsDeco("Boutique Neon") });
+  addBuilding({ id: "s4", label: "Food", kind: "shop", style: "shop", variant: 1, interactive: true,
+    x: 5.1 * TILE, y: 26.5 * TILE, w: 2.5 * TILE, d: 2.25 * TILE, h: 40,
+    neon: "#ff944d", accent: "#ffc299", actions: actionsDeco("Food Court") });
+  addBuilding({ id: "s5", label: "Arcade", kind: "shop", style: "club", variant: 2, interactive: true,
+    x: 10 * TILE, y: 26.6 * TILE, w: 3.1 * TILE, d: 2.55 * TILE, h: 56,
+    neon: "#ff3d9a", accent: "#ff9ac8", actions: actionsDeco("Arcade Flux") });
+  addBuilding({ id: "s6", label: "Market", kind: "shop", style: "shop", variant: 0, interactive: true,
+    x: 15.4 * TILE, y: 26.5 * TILE, w: 2.8 * TILE, d: 2.35 * TILE, h: 46,
+    neon: "#ff66cc", accent: "#ffcce6", actions: actionsDeco("Night Market") });
+  addBuilding({ id: "s7", label: "Kiosque", kind: "shop", style: "kiosk", variant: 1, interactive: true,
+    x: 19.4 * TILE, y: 23.2 * TILE, w: 2.05 * TILE, d: 1.85 * TILE, h: 34,
+    neon: "#ff8c42", accent: "#ffc9a0", actions: actionsDeco("Kiosque") });
+
+  // --- Parc ---
+  addBuilding({ id: "parc", label: "Parc", kind: "park", style: "park", variant: 1, interactive: true,
+    x: 29.5 * TILE, y: 21.8 * TILE, w: 3.3 * TILE, d: 2.9 * TILE, h: 38,
+    neon: "#b8ff3c", accent: "#d8ff90", actions: actionsParc });
+  addBuilding({ id: "p2", label: "Kiosque vert", kind: "park", style: "kiosk", variant: 0, interactive: true,
+    x: 35.5 * TILE, y: 22.2 * TILE, w: 2.25 * TILE, d: 2.05 * TILE, h: 34,
+    neon: "#9dff2e", accent: "#d0ff8a", actions: actionsDeco("Kiosque vert") });
+  addBuilding({ id: "p3", label: "Serre", kind: "park", style: "park", variant: 2, interactive: true,
+    x: 39.5 * TILE, y: 22.4 * TILE, w: 2.9 * TILE, d: 2.45 * TILE, h: 44,
+    neon: "#7dff5a", accent: "#c8ffb0", actions: actionsDeco("Serre Bio") });
+  addBuilding({ id: "p4", label: "Scène", kind: "park", style: "park", variant: 1, interactive: true,
+    x: 30.5 * TILE, y: 27.5 * TILE, w: 3.5 * TILE, d: 2.65 * TILE, h: 32,
+    neon: "#c6ff4d", accent: "#e8ffb0", actions: actionsDeco("Scène ouverte") });
+  addBuilding({ id: "p5", label: "Jardin", kind: "park", style: "park", variant: 0, interactive: true,
+    x: 37 * TILE, y: 27.7 * TILE, w: 2.6 * TILE, d: 2.25 * TILE, h: 36,
+    neon: "#a8ff55", accent: "#dcffb8", actions: actionsDeco("Jardin Zen") });
+
+  // --- Nightlife (nouveau) ---
+  addBuilding({ id: "n1", label: "Club", kind: "club", style: "club", variant: 2, interactive: true,
+    x: 50 * TILE, y: 21.8 * TILE, w: 3.2 * TILE, d: 2.7 * TILE, h: 58,
+    neon: "#ff2bd6", accent: "#ff9ae8", actions: actionsDeco("Club Pulsar") });
+  addBuilding({ id: "n2", label: "Bar", kind: "club", style: "shop", variant: 1, interactive: true,
+    x: 55 * TILE, y: 22.2 * TILE, w: 2.5 * TILE, d: 2.2 * TILE, h: 44,
+    neon: "#ff4dc4", accent: "#ffb3e0", actions: actionsDeco("Bar Nebula") });
+  addBuilding({ id: "n3", label: "Disco", kind: "club", style: "club", variant: 0, interactive: true,
+    x: 50.5 * TILE, y: 27 * TILE, w: 3.4 * TILE, d: 2.6 * TILE, h: 64,
+    neon: "#e600a8", accent: "#ff80d5", actions: actionsDeco("Disco Orbit") });
+  addBuilding({ id: "n4", label: "Karaoké", kind: "club", style: "shop", variant: 2, interactive: true,
+    x: 56 * TILE, y: 27.3 * TILE, w: 2.6 * TILE, d: 2.3 * TILE, h: 48,
+    neon: "#ff66d9", accent: "#ffd1f0", actions: actionsDeco("Karaoké Neon") });
+  addBuilding({ id: "n5", label: "Lounge", kind: "club", style: "loft", variant: 1, interactive: true,
+    x: 60.5 * TILE, y: 23 * TILE, w: 2.7 * TILE, d: 2.4 * TILE, h: 52,
+    neon: "#c43bff", accent: "#e5b0ff", actions: actionsDeco("Lounge Violet") });
+
+  // --- Port (nouveau) ---
+  addBuilding({ id: "port1", label: "Quai", kind: "port", style: "port", variant: 1, interactive: true,
+    x: 8 * TILE, y: 39 * TILE, w: 3.4 * TILE, d: 2.5 * TILE, h: 42,
+    neon: "#3dd6c6", accent: "#9af0e6", actions: actionsDeco("Quai Nord") });
+  addBuilding({ id: "port2", label: "Entrepôt", kind: "port", style: "port", variant: 0, interactive: true,
+    x: 14 * TILE, y: 39.2 * TILE, w: 3.6 * TILE, d: 2.7 * TILE, h: 48,
+    neon: "#2bc4b4", accent: "#8ae8dc", actions: actionsDeco("Entrepôt Tide") });
+  addBuilding({ id: "port3", label: "Phare", kind: "port", style: "tower", variant: 2, interactive: true,
+    x: 22 * TILE, y: 38.5 * TILE, w: 2.2 * TILE, d: 2.1 * TILE, h: 96,
+    neon: "#5ef0e0", accent: "#c6fff8", actions: actionsDeco("Phare Signal") });
+  addBuilding({ id: "port4", label: "Dock Café", kind: "port", style: "shop", variant: 1, interactive: true,
+    x: 28 * TILE, y: 39.5 * TILE, w: 2.8 * TILE, d: 2.3 * TILE, h: 40,
+    neon: "#20b2aa", accent: "#7fe0d8", actions: actionsDeco("Dock Café") });
+  addBuilding({ id: "port5", label: "Hangar", kind: "port", style: "port", variant: 2, interactive: true,
+    x: 36 * TILE, y: 39 * TILE, w: 4 * TILE, d: 2.8 * TILE, h: 46,
+    neon: "#40e0d0", accent: "#b0fff6", actions: actionsDeco("Hangar Cargo") });
+  addBuilding({ id: "port6", label: "Marina", kind: "port", style: "port", variant: 0, interactive: true,
+    x: 46 * TILE, y: 39.3 * TILE, w: 3.2 * TILE, d: 2.5 * TILE, h: 38,
+    neon: "#00ced1", accent: "#90f0f2", actions: actionsDeco("Marina Neon") });
+  addBuilding({ id: "port7", label: "Conteneur", kind: "port", style: "kiosk", variant: 1, interactive: true,
+    x: 54 * TILE, y: 40 * TILE, w: 2.4 * TILE, d: 2.1 * TILE, h: 36,
+    neon: "#48d1cc", accent: "#a8f5f0", actions: actionsDeco("Stack Conteneurs") });
+
+  // arbres décoratifs
+  const trees = [];
+  function scatterTrees() {
+    const spots = [
+      [29, 22], [31, 25], [36, 26], [41, 26], [43, 24], [42, 29], [35, 31], [40, 31],
+      [28, 28], [38, 21], [33, 30], [37, 30],
+      [52, 8], [58, 12], [61, 7], [53, 13],
+      [51, 25], [58, 29], [62, 26],
+      [10, 42], [18, 43], [30, 44], [40, 42], [50, 43],
+    ];
+    for (const [c, r] of spots) {
+      trees.push({ x: c * TILE + 10, y: r * TILE + 10, h: 22 + ((c * 7 + r) % 12), hue: (c + r) % 3 });
+    }
+  }
+  scatterTrees();
+
+  const lieux = buildings.filter((b) => b.interactive);
+
+  // ========== PNJ + dialogues + LLM ==========
+  const NPC_API_LS = "neovie.llm.v1";
+  const NPC_CACHE_LS = "neovie.llm.cache.v1";
+  const NPC_MAX_CHARS = 220;
+  const NPC_CACHE_LIMIT = 80;
+
+  const NPC_ROLES = {
+    passant: {
+      label: "Passant",
+      personality: "curieux, bavard, un peu pressé",
+      sil: "adult",
+      lines: [
+        {
+          id: "hint-avenue",
+          titre: "Passant pressé",
+          texte: "« L’avenue centrale coupe la ville en croix. Le Port est tout au sud, impossible de le rater. »",
+          choix: [
+            { label: "Merci pour l’indice", apply: (ctx) => { add("relations", 2); toast("Tu notes : Port au sud."); ctx.mark("hint-avenue"); } },
+            { label: "Demander autre chose", apply: (ctx) => { add("humeur", 1); toast("Il hausse les épaules et repart."); } },
+            { label: "Saluer et partir", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    vendeur: {
+      label: "Vendeur",
+      personality: "sympathique, commercial, connaît les bons plans",
+      sil: "adult",
+      lines: [
+        {
+          id: "deal-snack",
+          titre: "Vendeur de rue",
+          texte: "« Encas néon à −6 €. Ça remonte le moral. Et entre nous : l’Épicerie du quartier Commerces a parfois mieux. »",
+          choix: [
+            { label: "Acheter (−6 €, +humeur)", apply: (ctx) => { if (!spend(6)) return; add("humeur", 8); add("energie", 3); toast("Croustillant."); ctx.mark("deal-snack"); } },
+            { label: "Juste écouter l’indice", apply: (ctx) => { add("relations", 3); toast("Indice : Épicerie dans Commerces."); ctx.mark("deal-snack"); } },
+            { label: "Pas maintenant", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    travailleur: {
+      label: "Travailleur",
+      personality: "fatigué mais serviable, parle du bureau",
+      sil: "suit",
+      lines: [
+        {
+          id: "work-tip",
+          titre: "Employé en pause",
+          texte: "« Au Bureau, la réunion café rapporte plus de relations que de forcer seul. Le week-end, tout est fermé. »",
+          choix: [
+            { label: "Noter le conseil", apply: (ctx) => { add("relations", 2); toast("Astuce boulot enregistrée."); ctx.mark("work-tip"); } },
+            { label: "Plaindre le rythme (−humeur partagée)", apply: (ctx) => { add("humeur", -2); add("relations", 4); toast("Vous soupirez ensemble."); ctx.mark("work-tip"); } },
+            { label: "Laisser filer", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    enfant: {
+      label: "Enfant",
+      personality: "énergique, parle du parc et des jeux",
+      sil: "kid",
+      lines: [
+        {
+          id: "park-fun",
+          titre: "Gamin du Parc",
+          texte: "« Au Parc y’a une scène ! Si tu cours, t’es moins fatigué après… bizarre mais vrai. »",
+          choix: [
+            { label: "Rire avec lui (+humeur)", apply: (ctx) => { add("humeur", 6); add("relations", 2); toast("Le rire est contagieux."); ctx.mark("park-fun"); } },
+            { label: "Demander où est la scène", apply: (ctx) => { toast("Indice : Scène dans le Parc, sud-est."); ctx.mark("park-fun"); } },
+            { label: "Dire au revoir", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    etudiant: {
+      label: "Étudiant",
+      personality: "idéaliste, caféiné, parle du campus",
+      sil: "adult",
+      lines: [
+        {
+          id: "campus-tip",
+          titre: "Étudiante du Campus",
+          texte: "« La Bibli est calme le matin. La Résidence à l’est clignote toute la nuit — pratique pour se repérer. »",
+          choix: [
+            { label: "Échanger sur les cours (+relations)", apply: (ctx) => { add("relations", 5); add("energie", -2); toast("Conversation stimulante."); ctx.mark("campus-tip"); } },
+            { label: "Garder l’indice", apply: (ctx) => { toast("Indice : Bibli / Résidence Campus."); ctx.mark("campus-tip"); } },
+            { label: "Partir", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    noctambule: {
+      label: "Noctambule",
+      personality: "cool, parle du nightlife et du club",
+      sil: "tall",
+      lines: [
+        {
+          id: "night-tip",
+          titre: "Habitué du Nightlife",
+          texte: "« Club Pulsar tape fort le soir. Si t’es déjà crevé, évite — sinon le moral grimpe. »",
+          choix: [
+            { label: "Prendre le pulse (+humeur, −énergie)", apply: (ctx) => { add("humeur", 7); add("energie", -6); toast("Bass in the veins."); ctx.mark("night-tip"); } },
+            { label: "Noter l’adresse", apply: (ctx) => { toast("Indice : Club Pulsar, Nightlife."); ctx.mark("night-tip"); } },
+            { label: "Decliner", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    docker: {
+      label: "Docker",
+      personality: "solide, laconic, connaît le port",
+      sil: "stocky",
+      lines: [
+        {
+          id: "port-tip",
+          titre: "Ouvrier du Port",
+          texte: "« Le Phare sert de balise. L’Entrepôt Tide sent le sel. Si t’as plus d’énergie, respire l’air du quai. »",
+          choix: [
+            { label: "Respirer (+énergie)", apply: (ctx) => { add("energie", 5); add("humeur", 2); toast("Air iodé."); ctx.mark("port-tip"); } },
+            { label: "Demander le chemin du Phare", apply: (ctx) => { toast("Indice : Phare Signal, Port."); ctx.mark("port-tip"); } },
+            { label: "Hocher la tête", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+    voisin: {
+      label: "Voisin",
+      personality: "chaleureux, parle du quartier résidentiel",
+      sil: "adult",
+      lines: [
+        {
+          id: "home-tip",
+          titre: "Voisin du Résidentiel",
+          texte: "« Chez toi, dors tôt si tu veux tenir la semaine. Et passe voir tes Amis — ça change tout. »",
+          choix: [
+            { label: "Promettre de dormir (+humeur)", apply: (ctx) => { add("humeur", 4); add("relations", 3); toast("Bon voisinage."); ctx.mark("home-tip"); } },
+            { label: "Demander où sont les Amis", apply: (ctx) => { toast("Indice : hub Amis dans Résidentiel."); ctx.mark("home-tip"); } },
+            { label: "Saluer", apply: () => {}, secondary: true },
+          ],
+        },
+      ],
+    },
+  };
+
+  const NPC_PALETTES = [
+    { body: "#2a6cff", accent: "#7af0ff", skin: "#e8c39a" },
+    { body: "#ff2bd6", accent: "#ff9ae8", skin: "#f0c8a8" },
+    { body: "#b8ff3c", accent: "#e8ffb0", skin: "#d4a574" },
+    { body: "#ffc14a", accent: "#ffe29a", skin: "#e0b090" },
+    { body: "#7a6cff", accent: "#b3aaff", skin: "#c9956c" },
+    { body: "#3dd6c6", accent: "#9af0e6", skin: "#f2d2b0" },
+    { body: "#ff7a3c", accent: "#ffb08a", skin: "#e8b896" },
+    { body: "#c43bff", accent: "#e5b0ff", skin: "#ddb08a" },
+  ];
+
+  const NPC_SPAWN = [
+    { role: "voisin", c: 7, r: 9, homeId: "maison" },
+    { role: "passant", c: 24, r: 17, homeId: null },
+    { role: "travailleur", c: 34, r: 8, homeId: "bureau" },
+    { role: "vendeur", c: 10, r: 24, homeId: "magasin" },
+    { role: "enfant", c: 36, r: 25, homeId: "parc" },
+    { role: "etudiant", c: 54, r: 9, homeId: "c2" },
+    { role: "noctambule", c: 53, r: 24, homeId: "n1" },
+    { role: "docker", c: 20, r: 40, homeId: "port3" },
+    { role: "passant", c: 46, r: 17, homeId: null },
+    { role: "vendeur", c: 16, r: 27, homeId: "cafe" },
+    { role: "travailleur", c: 40, r: 12, homeId: "o5" },
+    { role: "enfant", c: 32, r: 29, homeId: "p4" },
+  ];
+
+  /** @type {Array<object>} */
+  let npcs = [];
+
+  function loadLlmSettings() {
+    try {
+      return JSON.parse(localStorage.getItem(NPC_API_LS) || "{}") || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveLlmSettings( partial) {
+    const cur = Object.assign(loadLlmSettings(), partial);
+    localStorage.setItem(NPC_API_LS, JSON.stringify(cur));
+    refreshApiUi();
+    return cur;
+  }
+
+  function loadLlmCache() {
+    try {
+      return JSON.parse(localStorage.getItem(NPC_CACHE_LS) || "{}") || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveLlmCache(cache) {
+    const keys = Object.keys(cache);
+    if (keys.length > NPC_CACHE_LIMIT) {
+      keys.slice(0, keys.length - NPC_CACHE_LIMIT).forEach((k) => delete cache[k]);
+    }
+    try { localStorage.setItem(NPC_CACHE_LS, JSON.stringify(cache)); } catch (_) { /* ignore */ }
+  }
+
+  function refreshApiUi() {
+    if (!el.apiKeyInput) return;
+    const s = loadLlmSettings();
+    if (document.activeElement !== el.apiKeyInput) {
+      el.apiKeyInput.value = s.key ? "••••••••" + String(s.key).slice(-4) : "";
+      el.apiKeyInput.dataset.hasKey = s.key ? "1" : "";
+    }
+    if (document.activeElement !== el.apiBaseInput) {
+      el.apiBaseInput.value = s.base || "https://api.openai.com/v1";
+    }
+    if (document.activeElement !== el.apiModelInput) {
+      el.apiModelInput.value = s.model || "gpt-4o-mini";
+    }
+    if (el.apiStatus) {
+      el.apiStatus.className = "api-status" + (s.key ? " ok" : "");
+      el.apiStatus.textContent = s.key
+        ? "LLM actif (" + (s.model || "gpt-4o-mini") + "). Repli pré-écrit si l’API échoue."
+        : "Sans clé : dialogues pré-écrits (repli).";
+    }
+  }
+
+  function findBuildingById(id) {
+    return buildings.find((b) => b.id === id) || null;
+  }
+
+  function spawnNpcs(fromSave) {
+    npcs = NPC_SPAWN.map((def, i) => {
+      const role = NPC_ROLES[def.role];
+      const pal = NPC_PALETTES[i % NPC_PALETTES.length];
+      const saved = fromSave && fromSave[i] ? fromSave[i] : null;
+      const home = def.homeId ? findBuildingById(def.homeId) : null;
+      const x = saved && Number.isFinite(saved.x) ? saved.x : (def.c + 0.5) * TILE;
+      const y = saved && Number.isFinite(saved.y) ? saved.y : (def.r + 0.5) * TILE;
+      return {
+        id: "npc-" + i + "-" + def.role,
+        roleKey: def.role,
+        name: role.label,
+        personality: role.personality,
+        sil: role.sil,
+        homeId: def.homeId,
+        home,
+        x, y,
+        facing: saved && Number.isFinite(saved.facing) ? saved.facing : 2,
+        speed: role.sil === "kid" ? 95 : role.sil === "stocky" ? 70 : 85,
+        color: pal,
+        mode: "wander", // wander | loiter | talk
+        timer: 1 + Math.random() * 3,
+        dirX: 0,
+        dirY: 0,
+        talkedIds: (saved && saved.talkedIds) ? { ...saved.talkedIds } : {},
+        met: !!(saved && saved.met),
+      };
+    });
+  }
+
+  function npcBlocked(px, py) {
+    // NPCs avoid walls/buildings but never block the player
+    return solidTile(px, py) || solidBuilding(px, py);
+  }
+
+  function pickNpcTarget(npc) {
+    if (npc.home && Math.random() < 0.45) {
+      return {
+        x: npc.home.x + npc.home.w / 2 + (Math.random() - 0.5) * 30,
+        y: npc.home.y + npc.home.d + 18 + Math.random() * 20,
+        loiter: true,
+      };
+    }
+    // random walk on walkable-ish tiles near current position
+    for (let tries = 0; tries < 8; tries++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 120;
+      const tx = npc.x + Math.cos(ang) * dist;
+      const ty = npc.y + Math.sin(ang) * dist;
+      if (!npcBlocked(tx, ty) && tx > TILE && ty > TILE && tx < WORLD_W - TILE && ty < WORLD_H - TILE) {
+        return { x: tx, y: ty, loiter: Math.random() < 0.25 };
+      }
+    }
+    return { x: npc.x, y: npc.y, loiter: true };
+  }
+
+  function updateNpcs(dt) {
+    if (!state.running || state.ended) return;
+    for (const npc of npcs) {
+      if (npc.mode === "talk") continue;
+      npc.timer -= dt;
+      if (npc.timer <= 0) {
+        const t = pickNpcTarget(npc);
+        npc.targetX = t.x;
+        npc.targetY = t.y;
+        npc.mode = t.loiter ? "loiter" : "wander";
+        npc.timer = t.loiter ? 2 + Math.random() * 4 : 3 + Math.random() * 5;
+      }
+      if (npc.mode === "loiter") {
+        // tiny idle sway
+        continue;
+      }
+      const dx = (npc.targetX || npc.x) - npc.x;
+      const dy = (npc.targetY || npc.y) - npc.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) {
+        npc.mode = "loiter";
+        npc.timer = 1.5 + Math.random() * 3;
+        continue;
+      }
+      const vx = (dx / dist) * npc.speed * dt;
+      const vy = (dy / dist) * npc.speed * dt;
+      const nx = npc.x + vx;
+      const ny = npc.y + vy;
+      if (!npcBlocked(nx, npc.y)) npc.x = nx;
+      else npc.timer = 0.2;
+      if (!npcBlocked(npc.x, ny)) npc.y = ny;
+      else npc.timer = 0.2;
+      if (Math.abs(dx) > Math.abs(dy)) npc.facing = dx > 0 ? 1 : 3;
+      else npc.facing = dy > 0 ? 2 : 0;
+    }
+  }
+
+  function nearNpc() {
+    const p = state.player;
+    let best = null;
+    let bestD = Infinity;
+    for (const npc of npcs) {
+      const d = Math.hypot(p.x - npc.x, p.y - npc.y);
+      if (d < TILE * 1.15 && d < bestD) {
+        best = npc;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  let activeNpc = null;
+
+  function markNpcTalk(npc, id) {
+    npc.talkedIds[id || "chat"] = true;
+    npc.met = true;
+    state.npcMet = state.npcMet || {};
+    state.npcMet[npc.id] = true;
+  }
+
+  function npcShortcutChoices(npc) {
+    const role = NPC_ROLES[npc.roleKey];
+    const line = role.lines[0];
+    const ctx = {
+      mark: (id) => markNpcTalk(npc, id),
+    };
+    return line.choix.map((c) => ({
+      label: c.label,
+      secondary: c.secondary,
+      apply: () => {
+        npc.mode = "loiter";
+        activeNpc = null;
+        c.apply(ctx);
+        persistSave({ quiet: true });
+      },
+    }));
+  }
+
+  function fallbackReplyFor(npc, playerMsg) {
+    const msg = (playerMsg || "").toLowerCase();
+    const role = NPC_ROLES[npc.roleKey];
+    const line = role.lines[0];
+    if (/salut|bonjour|hey|coucou|hello/.test(msg)) {
+      return "Salut ! Moi c’est le coin " + currentDistrictName() + ". " + line.texte.replace(/^«\s*|\s*»$/g, "");
+    }
+    if (/où|chemin|direction|indice|phare|parc|bureau|campus|port|club/.test(msg)) {
+      return line.texte.replace(/^«\s*|\s*»$/g, "") + " Tu trouveras ça sur la mini-carte.";
+    }
+    if (/merci|super|cool|genial|génial/.test(msg)) {
+      return "Avec plaisir. Passe une bonne " + PHASES[state.phaseIndex].toLowerCase() + " !";
+    }
+    if (/argent|prix|acheter|vendre/.test(msg)) {
+      return npc.roleKey === "vendeur"
+        ? "J’ai toujours un truc à proposer si t’as des crédits."
+        : "Pour dépenser, vise Commerces ou un vendeur de rue.";
+    }
+    const bits = [
+      "Hmm… " + line.texte.replace(/^«\s*|\s*»$/g, ""),
+      "Je vois ce que tu veux dire. Moi, en tant que " + role.label.toLowerCase() + ", je te dirais d’explorer encore un peu.",
+      "Pas sûr d’avoir tout compris, mais tiens : " + line.texte.replace(/^«\s*|\s*»$/g, ""),
+    ];
+    return bits[Math.floor(Math.random() * bits.length)];
+  }
+
+  function truncateNpcText(s) {
+    const t = String(s || "").replace(/\s+/g, " ").trim();
+    if (t.length <= NPC_MAX_CHARS) return t;
+    return t.slice(0, NPC_MAX_CHARS - 1).trim() + "…";
+  }
+
+  function cacheKeyFor(npc, seed) {
+    return [npc.roleKey, seed || "default", state.dayIndex, state.phaseIndex, currentDistrictName()].join("|");
+  }
+
+  async function llmDialogText(npc, playerMessage) {
+    const settings = loadLlmSettings();
+    if (!settings.key) return null;
+    const isFree = !!(playerMessage && playerMessage.trim());
+    const key = cacheKeyFor(npc, isFree ? ("say:" + playerMessage.trim().toLowerCase().slice(0, 80)) : "greet");
+    const cache = loadLlmCache();
+    if (cache[key]) return cache[key];
+
+    const base = (settings.base || "https://api.openai.com/v1").replace(/\/$/, "");
+    const model = settings.model || "gpt-4o-mini";
+    const district = currentDistrictName();
+    const system =
+      "Tu es un PNJ dans NeoVie, jeu de vie néon futuriste en français. " +
+      "Rôle: " + npc.name + " (" + NPC_ROLES[npc.roleKey].label + "). Personnalité: " + npc.personality + ". " +
+      "Réponds en 1 à 3 phrases courtes (max ~40 mots), tutoiement, ton vivant. " +
+      "Tu peux donner un petit indice sur la ville ou une anecdote. Pas de markdown.";
+    const user = isFree
+      ? ("Contexte: " + JOURS[state.dayIndex] + " " + PHASES[state.phaseIndex] +
+        ", quartier " + district +
+        ", stats joueur énergie " + Math.round(state.energie) +
+        " humeur " + Math.round(state.humeur) +
+        " relations " + Math.round(state.relations) +
+        " argent " + state.argent +
+        ".\nLe joueur te dit : « " + playerMessage.trim() + " »\nRéponds directement à son message.")
+      : ("Contexte: " + JOURS[state.dayIndex] + " " + PHASES[state.phaseIndex] +
+        ", quartier " + district +
+        ", stats joueur énergie " + Math.round(state.energie) +
+        " humeur " + Math.round(state.humeur) +
+        " relations " + Math.round(state.relations) +
+        " argent " + state.argent +
+        ". Salue le joueur et dis quelque chose d’utile ou drôle.");
+
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 9000);
+    try {
+      const res = await fetch(base + "/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + settings.key,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.8,
+          max_tokens: 90,
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: user },
+          ],
+        }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const raw = data && data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : "";
+      const text = truncateNpcText(raw);
+      if (!text) throw new Error("réponse vide");
+      cache[key] = text;
+      saveLlmCache(cache);
+      return text;
+    } finally {
+      clearTimeout(to);
+    }
+  }
+
+  function showNpcChatPanel(npc, openingText) {
+    activeNpc = npc;
+    npc.mode = "talk";
+    openDialog({
+      titre: npc.name + " (" + NPC_ROLES[npc.roleKey].label + ")",
+      texte: openingText,
+      freeChat: true,
+      choix: npcShortcutChoices(npc).concat([
+        {
+          label: "Partir",
+          secondary: true,
+          apply: () => { npc.mode = "loiter"; activeNpc = null; },
+        },
+      ]),
+    });
+  }
+
+  let npcTalkGen = 0;
+  async function openNpcDialog(npc) {
+    npc.mode = "talk";
+    activeNpc = npc;
+    const settings = loadLlmSettings();
+    const line = NPC_ROLES[npc.roleKey].lines[0];
+    const scriptedOpen = line.texte;
+
+    if (!settings.key) {
+      showNpcChatPanel(npc, scriptedOpen + "\n\nÉcris librement ci-dessous, ou utilise un raccourci.");
+      return;
+    }
+
+    const gen = ++npcTalkGen;
+    openDialog({
+      titre: npc.name + " · …",
+      texte: "Connexion neuronale en cours…",
+      choix: [{ label: "Annuler", apply: () => { npc.mode = "loiter"; activeNpc = null; npcTalkGen++; }, secondary: true }],
+    });
+
+    try {
+      const llmText = await llmDialogText(npc);
+      if (gen !== npcTalkGen || !state.dialogOpen) return;
+      showNpcChatPanel(npc, "« " + llmText + " »\n\nÀ toi : tape ta réplique, ou choisis un raccourci.");
+    } catch (err) {
+      console.warn("LLM PNJ:", err);
+      toast("API indisponible — repli classique.");
+      if (state.dialogOpen) {
+        showNpcChatPanel(npc, scriptedOpen + "\n\nÉcris librement ci-dessous (repli local).");
+      }
+    }
+  }
+
+  async function sendNpcFreeChat() {
+    const npc = activeNpc;
+    if (!npc || !state.dialogOpen) return;
+    const raw = (el.dlgChatInput && el.dlgChatInput.value || "").trim();
+    if (!raw) {
+      toast("Écris un message d’abord.");
+      return;
+    }
+    const gen = ++npcTalkGen;
+    const playerLine = raw.slice(0, 240);
+    el.dlgChatInput.value = "";
+    el.dlgChatInput.disabled = true;
+    if (el.btnDlgSend) el.btnDlgSend.disabled = true;
+
+    openDialog({
+      titre: npc.name + " · …",
+      texte: "Toi : « " + playerLine + " »\n\nL’habitant réfléchit…",
+      freeChat: true,
+      choix: [{ label: "Annuler", apply: () => { npc.mode = "loiter"; activeNpc = null; npcTalkGen++; }, secondary: true }],
+    });
+    if (el.dlgChatInput) {
+      el.dlgChatInput.value = playerLine;
+      el.dlgChatInput.disabled = true;
+    }
+
+    let reply = null;
+    try {
+      reply = await llmDialogText(npc, playerLine);
+    } catch (err) {
+      console.warn("LLM freechat:", err);
+      reply = null;
+    }
+    if (gen !== npcTalkGen) return;
+    if (!reply) {
+      reply = fallbackReplyFor(npc, playerLine);
+      if (!loadLlmSettings().key) {
+        /* repli normal */
+      } else {
+        toast("Repli local (API indisponible).");
+      }
+    }
+
+    markNpcTalk(npc, "freechat");
+    add("relations", 2);
+    add("humeur", 1);
+    persistSave({ quiet: true });
+
+    showNpcChatPanel(
+      npc,
+      "Toi : « " + playerLine + " »\n\n« " + reply + " »\n\nTu peux continuer à écrire ou partir."
+    );
+    if (el.dlgChatInput) {
+      el.dlgChatInput.disabled = false;
+      el.dlgChatInput.focus();
+    }
+    if (el.btnDlgSend) el.btnDlgSend.disabled = false;
+  }
+
+  function drawNpc(npc, t, highlight) {
+    const moving = npc.mode === "wander";
+    const bob = Math.sin(t / 130 + npc.x) * (moving ? 2 : 0.5);
+    const lean = npc.facing === 1 ? 1.2 : npc.facing === 3 ? -1.2 : 0;
+    const scale = npc.sil === "kid" ? 0.78 : npc.sil === "tall" ? 1.12 : npc.sil === "stocky" ? 1.05 : 1;
+    const bodyW = 18 * scale;
+    const bodyH = (npc.sil === "stocky" ? 16 : 15) * scale;
+
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(npc.x, npc.y + 12, 11 * scale, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(npc.x + lean, npc.y + bob);
+    ctx.scale(scale, scale);
+
+    // side volume
+    ctx.fillStyle = shade(npc.color.body, -70);
+    ctx.fillRect(8, -4, 4, 16);
+
+    ctx.fillStyle = npc.color.body;
+    roundRectPath(-9, -4, 18, 16, 5);
+    ctx.fill();
+    ctx.strokeStyle = npc.color.accent;
+    ctx.lineWidth = 1.2;
+    ctx.shadowColor = npc.color.accent;
+    ctx.shadowBlur = highlight ? 12 : 4;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // head
+    ctx.fillStyle = npc.color.skin;
+    if (npc.sil === "kid") roundRectPath(-6, -16, 12, 11, 4);
+    else roundRectPath(-7, -18, 14, 13, 4);
+    ctx.fill();
+
+    // visor / eyes
+    ctx.fillStyle = "#061018";
+    roundRectPath(-5, -14, 10, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = npc.color.accent;
+    ctx.fillRect(-4, -13, 8, 2);
+
+    // legs
+    const swing = moving ? Math.sin(t / 80 + npc.x) * 3 : 0;
+    ctx.fillStyle = shade(npc.color.body, -40);
+    roundRectPath(-8, 11, 6, 9 + swing * 0.15, 2);
+    ctx.fill();
+    roundRectPath(2, 11, 6, 9 - swing * 0.15, 2);
+    ctx.fill();
+
+    // role prop
+    if (npc.roleKey === "vendeur") {
+      ctx.fillStyle = npc.color.accent;
+      ctx.fillRect(9, 0, 6, 8);
+    } else if (npc.roleKey === "enfant") {
+      ctx.fillStyle = "#b8ff3c";
+      ctx.beginPath();
+      ctx.arc(10, 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (npc.roleKey === "travailleur" || npc.sil === "suit") {
+      ctx.fillStyle = "#ffc14a";
+      ctx.fillRect(-3, 2, 6, 2);
+    }
+
+    ctx.restore();
+
+    if (highlight && !state.dialogOpen) {
+      ctx.fillStyle = "#b8ff3c";
+      ctx.font = "700 10px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "#b8ff3c";
+      ctx.shadowBlur = 8;
+      ctx.fillText(npc.name, npc.x, npc.y - 28);
+      ctx.font = "600 10px Rajdhani, sans-serif";
+      ctx.fillText("Interagir", npc.x, npc.y - 16);
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function serializeNpcs() {
+    return npcs.map((n) => ({
+      x: Math.round(n.x * 10) / 10,
+      y: Math.round(n.y * 10) / 10,
+      facing: n.facing,
+      talkedIds: { ...n.talkedIds },
+      met: !!n.met,
+      roleKey: n.roleKey,
+    }));
+  }
+
+  // spawn initial
+  spawnNpcs(null);
+
+  // ========== Trafic décoratif (ne bloque pas joueur / PNJ) ==========
+  const ROAD_LANES = [
+    // avenues horizontales (double sens)
+    { axis: "h", y: 16.35 * TILE, x0: 1.5 * TILE, x1: (COLS - 1.5) * TILE, dir: 1 },
+    { axis: "h", y: 17.65 * TILE, x0: 1.5 * TILE, x1: (COLS - 1.5) * TILE, dir: -1 },
+    { axis: "h", y: 34.35 * TILE, x0: 1.5 * TILE, x1: (COLS - 1.5) * TILE, dir: 1 },
+    { axis: "h", y: 35.65 * TILE, x0: 1.5 * TILE, x1: (COLS - 1.5) * TILE, dir: -1 },
+    // avenues verticales
+    { axis: "v", x: 23.35 * TILE, y0: 1.5 * TILE, y1: (ROWS - 1.5) * TILE, dir: 1 },
+    { axis: "v", x: 24.65 * TILE, y0: 1.5 * TILE, y1: (ROWS - 1.5) * TILE, dir: -1 },
+    { axis: "v", x: 45.35 * TILE, y0: 1.5 * TILE, y1: (ROWS - 1.5) * TILE, dir: 1 },
+    { axis: "v", x: 46.65 * TILE, y0: 1.5 * TILE, y1: (ROWS - 1.5) * TILE, dir: -1 },
+  ];
+
+  const VEHICLE_KINDS = {
+    car: { w: 34, h: 16, speed: 95, z: 10 },
+    scooter: { w: 18, h: 10, speed: 110, z: 8 },
+    bus: { w: 56, h: 20, speed: 70, z: 14 },
+    lambo: { w: 40, h: 14, speed: 145, z: 9 },
+  };
+
+  /** @type {Array<object>} */
+  let vehicles = [];
+
+  function trafficLightStop(lane, pos) {
+    // Feux basiques aux carrefours majeurs : rythme global
+    const cycle = (performance.now() / 1000) % 8;
+    const red = cycle < 3.2;
+    if (!red) return false;
+    const crosses = lane.axis === "h"
+      ? [24 * TILE, 46 * TILE]
+      : [17 * TILE, 35 * TILE];
+    for (const c of crosses) {
+      const approaching = lane.dir > 0 ? (pos < c && pos > c - 38) : (pos > c && pos < c + 38);
+      if (approaching) return true;
+    }
+    return false;
+  }
+
+  function spawnVehicles() {
+    vehicles = [];
+    const fleet = [
+      { kind: "car", color: "#2a6cff", accent: "#7af0ff", lane: 0 },
+      { kind: "car", color: "#ff7a3c", accent: "#ffb08a", lane: 1 },
+      { kind: "scooter", color: "#b8ff3c", accent: "#e8ffb0", lane: 2 },
+      { kind: "bus", color: "#7a6cff", accent: "#b3aaff", lane: 3 },
+      { kind: "car", color: "#3dd6c6", accent: "#9af0e6", lane: 4 },
+      { kind: "scooter", color: "#ff2bd6", accent: "#ff9ae8", lane: 5 },
+      { kind: "bus", color: "#ffc14a", accent: "#ffe29a", lane: 6 },
+      { kind: "car", color: "#c43bff", accent: "#e5b0ff", lane: 7 },
+      { kind: "car", color: "#1ec8ff", accent: "#a6ecff", lane: 0 },
+      { kind: "scooter", color: "#ff944d", accent: "#ffc299", lane: 4 },
+      // Lamborghini reconnaissables
+      { kind: "lambo", model: "huracan", color: "#b8ff3c", accent: "#ffffff", lane: 1, label: "Lambo Neon" },
+      { kind: "lambo", model: "aventador", color: "#ff2bd6", accent: "#ffe08a", lane: 2, label: "Lambo Pulse" },
+    ];
+    fleet.forEach((spec, i) => {
+      const lane = ROAD_LANES[spec.lane % ROAD_LANES.length];
+      const meta = VEHICLE_KINDS[spec.kind];
+      let x, y, progress;
+      if (lane.axis === "h") {
+        progress = (i * 0.13 + Math.random() * 0.05) % 1;
+        x = lane.x0 + (lane.x1 - lane.x0) * (lane.dir > 0 ? progress : 1 - progress);
+        y = lane.y;
+      } else {
+        progress = (i * 0.11 + Math.random() * 0.05) % 1;
+        y = lane.y0 + (lane.y1 - lane.y0) * (lane.dir > 0 ? progress : 1 - progress);
+        x = lane.x;
+      }
+      const ang = laneToAngle(lane);
+      vehicles.push({
+        id: "veh-" + i,
+        kind: spec.kind,
+        model: spec.model || null,
+        label: spec.label || null,
+        color: spec.color,
+        accent: spec.accent,
+        laneIndex: spec.lane % ROAD_LANES.length,
+        x, y,
+        w: meta.w,
+        h: meta.h,
+        speed: meta.speed * (0.85 + Math.random() * 0.3),
+        z: meta.z,
+        waiting: 0,
+        angle: ang,
+        angleTarget: ang,
+        driven: false,
+        parked: false,
+      });
+    });
+  }
+
+  function normalizeAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function lerpAngle(a, b, t) {
+    return a + normalizeAngle(b - a) * Math.max(0, Math.min(1, t));
+  }
+
+  function facingToAngle(f) {
+    if (f === 1) return 0;
+    if (f === 3) return Math.PI;
+    if (f === 0) return -Math.PI / 2;
+    return Math.PI / 2;
+  }
+
+  function laneToAngle(lane) {
+    if (lane.axis === "h") return lane.dir > 0 ? 0 : Math.PI;
+    return lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  }
+
+  function getMountedVehicle() {
+    if (!state.mountedVehicleId) return null;
+    return vehicles.find((v) => v.id === state.mountedVehicleId) || null;
+  }
+
+  function nearRideableVehicle() {
+    if (state.mountedVehicleId) return null;
+    const p = state.player;
+    let best = null;
+    let bestD = Infinity;
+    for (const v of vehicles) {
+      if (v.kind !== "lambo") continue;
+      const d = Math.hypot(p.x - v.x, p.y - v.y);
+      if (d < TILE * 1.35 && d < bestD) {
+        best = v;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  function mountVehicle(v) {
+    if (!v || v.kind !== "lambo") return;
+    state.mountedVehicleId = v.id;
+    v.driven = true;
+    v.parked = false;
+    state.player.x = v.x;
+    state.player.y = v.y;
+    state.player.speed = 240;
+    state.player.w = 36;
+    state.player.h = 22;
+    const ang = Number.isFinite(v.angle) ? v.angle : facingToAngle(state.player.facing);
+    state.player.angle = ang;
+    state.player.angleTarget = ang;
+    v.angle = ang;
+    v.angleTarget = ang;
+    toast("Tu montes dans " + (v.label || "la Lambo") + ".");
+    burst(v.x, v.y, v.accent, 12);
+  }
+
+  function dismountVehicle() {
+    const v = getMountedVehicle();
+    if (!v) {
+      state.mountedVehicleId = null;
+      return;
+    }
+    // Garer exactement ici : pas de reprise de voie / pas de respawn
+    const parkX = state.player.x;
+    const parkY = state.player.y;
+    const parkAng = Number.isFinite(v.angle) ? v.angle : (state.player.angle || 0);
+    v.driven = false;
+    v.parked = true;
+    v.waiting = 0;
+    v.x = parkX;
+    v.y = parkY;
+    v.angle = parkAng;
+    v.angleTarget = parkAng;
+    // le joueur sort sur le côté, la voiture ne bouge pas
+    const side = parkAng + Math.PI / 2;
+    state.player.x = parkX + Math.cos(side) * 26;
+    state.player.y = parkY + Math.sin(side) * 26;
+    state.player.speed = state.walkSpeed || 165;
+    state.player.w = 22;
+    state.player.h = 26;
+    state.mountedVehicleId = null;
+    toast("Tu descends de " + (v.label || "la voiture") + ".");
+    burst(state.player.x, state.player.y, v.color, 8);
+  }
+
+  function updateFacingAngles(dt) {
+    const p = state.player;
+    if (!Number.isFinite(p.angle)) p.angle = facingToAngle(p.facing);
+    if (!Number.isFinite(p.angleTarget)) p.angleTarget = p.angle;
+    // Tour plus doux en voiture, un peu plus vif à pied
+    const playerTurn = state.mountedVehicleId ? 8.5 : 11;
+    p.angle = lerpAngle(p.angle, p.angleTarget, 1 - Math.exp(-dt * playerTurn));
+
+    for (const v of vehicles) {
+      const driven = !!v.driven || v.id === state.mountedVehicleId;
+      if (driven) {
+        v.angleTarget = p.angleTarget;
+        if (!Number.isFinite(v.angle)) v.angle = p.angle;
+        v.angle = lerpAngle(v.angle, v.angleTarget, 1 - Math.exp(-dt * 8.5));
+        // le rendu suit l'angle lissé du véhicule (pas le snap facing)
+        p.angle = v.angle;
+      } else if (v.parked) {
+        // orientation figée sur place
+        if (!Number.isFinite(v.angle)) v.angle = laneToAngle(ROAD_LANES[v.laneIndex]);
+        v.angleTarget = v.angle;
+      } else {
+        const lane = ROAD_LANES[v.laneIndex];
+        v.angleTarget = laneToAngle(lane);
+        if (!Number.isFinite(v.angle)) v.angle = v.angleTarget;
+        v.angle = lerpAngle(v.angle, v.angleTarget, 1 - Math.exp(-dt * 5.5));
+      }
+    }
+  }
+
+  function updateVehicles(dt) {
+    if (state.paused || state.ended) return;
+    const mounted = getMountedVehicle();
+    if (mounted) {
+      mounted.x = state.player.x;
+      mounted.y = state.player.y;
+      mounted.facing = state.player.facing;
+    }
+    for (const v of vehicles) {
+      if (v.parked || v.driven || v.id === state.mountedVehicleId) continue;
+      const lane = ROAD_LANES[v.laneIndex];
+      if (v.waiting > 0) {
+        v.waiting -= dt;
+        continue;
+      }
+      const pos = lane.axis === "h" ? v.x : v.y;
+      if (trafficLightStop(lane, pos)) {
+        v.waiting = 0.05;
+        continue;
+      }
+      // espacement simple vs véhicule devant sur la même voie
+      let blockedByTraffic = false;
+      for (const other of vehicles) {
+        if (other === v || other.laneIndex !== v.laneIndex) continue;
+        const a = lane.axis === "h" ? v.x : v.y;
+        const b = lane.axis === "h" ? other.x : other.y;
+        const gap = (b - a) * lane.dir;
+        if (gap > 0 && gap < v.w + 28) {
+          blockedByTraffic = true;
+          break;
+        }
+      }
+      if (blockedByTraffic) continue;
+
+      const step = v.speed * dt * lane.dir;
+      if (lane.axis === "h") {
+        v.x += step;
+        v.y = lane.y;
+        if (lane.dir > 0 && v.x > lane.x1) v.x = lane.x0;
+        if (lane.dir < 0 && v.x < lane.x0) v.x = lane.x1;
+      } else {
+        v.y += step;
+        v.x = lane.x;
+        if (lane.dir > 0 && v.y > lane.y1) v.y = lane.y0;
+        if (lane.dir < 0 && v.y < lane.y0) v.y = lane.y1;
+      }
+    }
+  }
+
+  function drawVehicle(v, t) {
+    const driven = !!v.driven || v.id === state.mountedVehicleId;
+    const angle = Number.isFinite(v.angle)
+      ? v.angle
+      : (driven ? (state.player.angle || facingToAngle(state.player.facing)) : laneToAngle(ROAD_LANES[v.laneIndex]));
+
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(angle);
+
+    // ombre sol
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(0, 6, v.w * 0.45, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (v.kind === "lambo") {
+      drawLambo(v, t);
+    } else if (v.kind === "bus") {
+      drawBus(v, t);
+    } else if (v.kind === "scooter") {
+      drawScooter(v, t);
+    } else {
+      drawSedan(v, t);
+    }
+
+    ctx.restore();
+  }
+
+  function drawSedan(v, t) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 0.01 + v.x);
+    // corps faux 3D
+    ctx.fillStyle = shade(v.color, -50);
+    ctx.beginPath();
+    ctx.moveTo(-v.w / 2, 2);
+    ctx.lineTo(-v.w / 2 + 4, -v.h * 0.55);
+    ctx.lineTo(v.w / 2 - 2, -v.h * 0.55);
+    ctx.lineTo(v.w / 2, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = v.color;
+    roundRectPath(-v.w / 2, -v.h * 0.35, v.w, v.h * 0.7, 4);
+    ctx.fill();
+    ctx.strokeStyle = v.accent;
+    ctx.lineWidth = 1.2;
+    ctx.shadowColor = v.accent;
+    ctx.shadowBlur = 8 * pulse;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    // cockpit
+    ctx.fillStyle = "rgba(10,20,40,0.85)";
+    roundRectPath(-v.w * 0.15, -v.h * 0.55, v.w * 0.35, v.h * 0.28, 3);
+    ctx.fill();
+    // phares
+    ctx.fillStyle = "#e8fbff";
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = 10;
+    ctx.fillRect(v.w / 2 - 4, -2, 4, 3);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ff4d6d";
+    ctx.fillRect(-v.w / 2, -2, 3, 3);
+  }
+
+  function drawScooter(v, t) {
+    ctx.fillStyle = shade(v.color, -40);
+    ctx.fillRect(-6, -2, 14, 5);
+    ctx.fillStyle = v.color;
+    ctx.beginPath();
+    ctx.arc(-5, 4, 3.5, 0, Math.PI * 2);
+    ctx.arc(7, 4, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = v.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.lineTo(6, -10);
+    ctx.stroke();
+    ctx.fillStyle = "#e8fbff";
+    ctx.shadowColor = v.accent;
+    ctx.shadowBlur = 8;
+    ctx.fillRect(8, -4, 3, 2);
+    ctx.shadowBlur = 0;
+  }
+
+  function drawBus(v, t) {
+    ctx.fillStyle = shade(v.color, -60);
+    ctx.fillRect(-v.w / 2 + 3, -v.h * 0.85, v.w - 4, v.h * 0.5);
+    ctx.fillStyle = v.color;
+    roundRectPath(-v.w / 2, -v.h * 0.45, v.w, v.h * 0.85, 5);
+    ctx.fill();
+    ctx.strokeStyle = v.accent;
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = v.accent;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = "rgba(200,240,255,0.35)";
+      ctx.fillRect(-v.w / 2 + 8 + i * 12, -v.h * 0.25, 8, 7);
+    }
+    ctx.fillStyle = "#e8fbff";
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = 12;
+    ctx.fillRect(v.w / 2 - 5, -4, 5, 4);
+    ctx.shadowBlur = 0;
+  }
+
+  function drawLambo(v, t) {
+    const pulse = 0.55 + 0.45 * Math.sin(t * 0.012 + v.x * 0.02);
+    const aventador = v.model === "aventador";
+
+    // ombre volume latéral
+    ctx.fillStyle = shade(v.color, -80);
+    ctx.beginPath();
+    ctx.moveTo(-v.w * 0.48, 3);
+    ctx.lineTo(-v.w * 0.2, -v.h * 0.75);
+    ctx.lineTo(v.w * 0.35, -v.h * 0.7);
+    ctx.lineTo(v.w * 0.5, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // coque basse aérodynamique (wedge)
+    ctx.fillStyle = v.color;
+    ctx.beginPath();
+    if (aventador) {
+      ctx.moveTo(-v.w * 0.5, 4);
+      ctx.lineTo(-v.w * 0.35, -2);
+      ctx.lineTo(-v.w * 0.1, -v.h * 0.55);
+      ctx.lineTo(v.w * 0.15, -v.h * 0.62);
+      ctx.lineTo(v.w * 0.42, -v.h * 0.25);
+      ctx.lineTo(v.w * 0.52, 1);
+      ctx.lineTo(v.w * 0.45, 5);
+      ctx.closePath();
+    } else {
+      // huracan-like
+      ctx.moveTo(-v.w * 0.48, 4);
+      ctx.lineTo(-v.w * 0.3, -1);
+      ctx.lineTo(-v.w * 0.05, -v.h * 0.5);
+      ctx.lineTo(v.w * 0.22, -v.h * 0.55);
+      ctx.lineTo(v.w * 0.48, -v.h * 0.15);
+      ctx.lineTo(v.w * 0.5, 4);
+      ctx.closePath();
+    }
+    ctx.fill();
+
+    ctx.strokeStyle = v.accent;
+    ctx.lineWidth = 1.6;
+    ctx.shadowColor = v.color;
+    ctx.shadowBlur = 14 * pulse;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // prise d'air / Y
+    ctx.strokeStyle = shade(v.color, -100);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-v.w * 0.05, 2);
+    ctx.lineTo(v.w * 0.1, -v.h * 0.35);
+    ctx.lineTo(v.w * 0.28, 2);
+    ctx.stroke();
+
+    // cockpit vitré angulaire
+    ctx.fillStyle = "rgba(8,16,36,0.9)";
+    ctx.beginPath();
+    ctx.moveTo(-v.w * 0.02, -v.h * 0.15);
+    ctx.lineTo(v.w * 0.08, -v.h * 0.52);
+    ctx.lineTo(v.w * 0.22, -v.h * 0.48);
+    ctx.lineTo(v.w * 0.18, -v.h * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = v.accent + "aa";
+    ctx.stroke();
+
+    // joueur visible au volant quand on conduit
+    if (v.driven) {
+      const hx = v.w * 0.1;
+      const hy = -v.h * 0.32;
+      ctx.fillStyle = "#0a1428";
+      ctx.beginPath();
+      ctx.ellipse(hx + 1, hy + 4, 5.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1a2748";
+      roundRectPath(hx - 5, hy - 1, 11, 7, 2);
+      ctx.fill();
+      const hg = ctx.createLinearGradient(hx - 4, hy - 8, hx + 4, hy);
+      hg.addColorStop(0, "#d7ecff");
+      hg.addColorStop(1, "#8eb7e0");
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(hx, hy - 3, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#061018";
+      roundRectPath(hx - 3.5, hy - 5, 7, 3, 1.5);
+      ctx.fill();
+      ctx.fillStyle = "#00f0ff";
+      ctx.globalAlpha = 0.9;
+      roundRectPath(hx - 3, hy - 4.5, 6, 2, 1);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ff2bd6";
+      ctx.shadowColor = "#ff2bd6";
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(hx, hy + 2, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // phares effilés (signature)
+    ctx.fillStyle = "#e8fbff";
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(v.w * 0.38, -v.h * 0.22);
+    ctx.lineTo(v.w * 0.52, -v.h * 0.12);
+    ctx.lineTo(v.w * 0.5, -v.h * 0.04);
+    ctx.lineTo(v.w * 0.34, -v.h * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // feux arrière en bande
+    ctx.fillStyle = "#ff2bd6";
+    ctx.shadowColor = "#ff2bd6";
+    ctx.shadowBlur = 12;
+    ctx.fillRect(-v.w * 0.5, -v.h * 0.08, 5, 4);
+    ctx.shadowBlur = 0;
+
+    // roues basses larges
+    ctx.fillStyle = "#0a0e18";
+    ctx.beginPath();
+    ctx.ellipse(-v.w * 0.22, 5, 5, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(v.w * 0.2, 5, 5.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = v.accent;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // aileron aventador
+    if (aventador) {
+      ctx.fillStyle = shade(v.color, -30);
+      ctx.fillRect(-v.w * 0.48, -v.h * 0.72, 10, 2);
+      ctx.fillRect(-v.w * 0.44, -v.h * 0.72, 2, 8);
+    }
+
+  }
+
+  function drawTrafficLights(t) {
+    const cycle = (t / 1000) % 8;
+    const red = cycle < 3.2;
+    const spots = [
+      { x: 24 * TILE, y: 17 * TILE },
+      { x: 46 * TILE, y: 17 * TILE },
+      { x: 24 * TILE, y: 35 * TILE },
+      { x: 46 * TILE, y: 35 * TILE },
+    ];
+    for (const s of spots) {
+      // poteau faux 3D
+      ctx.fillStyle = "#1a2438";
+      ctx.fillRect(s.x - 2, s.y - 34, 4, 28);
+      ctx.fillStyle = shade("#1a2438", 30);
+      ctx.fillRect(s.x + 2, s.y - 34, 3, 28);
+      ctx.fillStyle = "#0a1020";
+      roundRectPath(s.x - 7, s.y - 48, 14, 18, 3);
+      ctx.fill();
+      ctx.fillStyle = red ? "#ff4d6d" : "#222";
+      ctx.shadowColor = red ? "#ff4d6d" : "transparent";
+      ctx.shadowBlur = red ? 12 : 0;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y - 42, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = !red ? "#b8ff3c" : "#222";
+      ctx.shadowColor = !red ? "#b8ff3c" : "transparent";
+      ctx.shadowBlur = !red ? 12 : 0;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y - 34, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  spawnVehicles();
+
+  const el = {
+    clock: document.getElementById("clock"),
+    dayCount: document.getElementById("dayCount"),
+    barEnergie: document.getElementById("barEnergie"),
+    barHumeur: document.getElementById("barHumeur"),
+    barRelations: document.getElementById("barRelations"),
+    pctEnergie: document.getElementById("pctEnergie"),
+    pctHumeur: document.getElementById("pctHumeur"),
+    pctRelations: document.getElementById("pctRelations"),
+    valArgent: document.getElementById("valArgent"),
+    overlay: document.getElementById("overlay"),
+    dlgTitle: document.getElementById("dlgTitle"),
+    dlgText: document.getElementById("dlgText"),
+    dlgChoices: document.getElementById("dlgChoices"),
+    dlgFreeChat: document.getElementById("dlgFreeChat"),
+    dlgChatInput: document.getElementById("dlgChatInput"),
+    dlgShortcutsLabel: document.getElementById("dlgShortcutsLabel"),
+    btnDlgSend: document.getElementById("btnDlgSend"),
+    toast: document.getElementById("toast"),
+    start: document.getElementById("start"),
+    startCard: document.getElementById("startCard"),
+    btnStart: document.getElementById("btnStart"),
+    btnResume: document.getElementById("btnResume"),
+    btnLoadFile: document.getElementById("btnLoadFile"),
+    btnPickSaveFile: document.getElementById("btnPickSaveFile"),
+    btnExportSave: document.getElementById("btnExportSave"),
+    saveSummary: document.getElementById("saveSummary"),
+    saveHint: document.getElementById("saveHint"),
+    dropzone: document.getElementById("dropzone"),
+    fileInput: document.getElementById("fileInput"),
+    phaseHint: document.getElementById("phaseHint"),
+    phaseTrack: document.getElementById("phaseTrack"),
+    apiKeyInput: document.getElementById("apiKeyInput"),
+    apiBaseInput: document.getElementById("apiBaseInput"),
+    apiModelInput: document.getElementById("apiModelInput"),
+    apiStatus: document.getElementById("apiStatus"),
+    btnSaveApi: document.getElementById("btnSaveApi"),
+    btnClearApi: document.getElementById("btnClearApi"),
+    btnTestApi: document.getElementById("btnTestApi"),
+    btnInGameMenu: document.getElementById("btnInGameMenu"),
+    touchControls: document.getElementById("touchControls"),
+    touchStick: document.getElementById("touchStick"),
+    touchKnob: document.getElementById("touchKnob"),
+    btnTouchInteract: document.getElementById("btnTouchInteract"),
+    btnTouchMenu: document.getElementById("btnTouchMenu"),
+    controlHint: document.getElementById("controlHint"),
+  };
+
+  function openIdb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(SAVE_HANDLE_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(SAVE_HANDLE_STORE)) {
+          db.createObjectStore(SAVE_HANDLE_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGet(key) {
+    const db = await openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(SAVE_HANDLE_STORE, "readonly");
+      const req = tx.objectStore(SAVE_HANDLE_STORE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSet(key, value) {
+    const db = await openIdb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(SAVE_HANDLE_STORE, "readwrite");
+      tx.objectStore(SAVE_HANDLE_STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function supportsFileSystemAccess() {
+    return typeof window.showSaveFilePicker === "function" && typeof window.showOpenFilePicker === "function";
+  }
+
+  function serializeSave() {
+    const payload = {
+      version: SAVE_VERSION,
+      savedAt: new Date().toISOString(),
+      dayIndex: state.dayIndex,
+      phaseIndex: state.phaseIndex,
+      phaseTimer: state.phaseTimer,
+      phaseDuration: state.phaseDuration,
+      energie: state.energie,
+      humeur: state.humeur,
+      relations: state.relations,
+      argent: state.argent,
+      ended: state.ended,
+      playTimeSec: Math.round(state.playTimeSec),
+      exploredDistricts: { ...state.exploredDistricts },
+      hubsVisited: { ...state.hubsVisited },
+      npcMet: { ...(state.npcMet || {}) },
+      npcs: serializeNpcs(),
+      player: {
+        x: state.player.x,
+        y: state.player.y,
+        facing: state.player.facing,
+        speed: state.player.speed,
+      },
+      cam: { x: state.cam.x, y: state.cam.y },
+    };
+    return (
+      "# NeoVie Save v" + SAVE_VERSION + "\n" +
+      "# Jeu de vie futuriste — ne pas modifier à la main si possible\n" +
+      "# savedAt: " + payload.savedAt + "\n" +
+      JSON.stringify(payload, null, 2) + "\n"
+    );
+  }
+
+  function parseSaveText(text) {
+    if (!text || typeof text !== "string") throw new Error("Fichier vide");
+    const trimmed = text.trim();
+    let jsonStr = trimmed;
+    const brace = trimmed.indexOf("{");
+    if (brace >= 0) jsonStr = trimmed.slice(brace);
+    const data = JSON.parse(jsonStr);
+    if (!data || typeof data !== "object") throw new Error("JSON invalide");
+    if (data.version && data.version > SAVE_VERSION) {
+      throw new Error("Sauvegarde trop récente pour cette version");
+    }
+    return data;
+  }
+
+  function applySaveData(data, { startRunning = true } = {}) {
+    state.dayIndex = clamp(Number(data.dayIndex) || 0, 0, JOURS.length - 1);
+    state.phaseIndex = clamp(Number(data.phaseIndex) || 0, 0, PHASES.length - 1);
+    state.phaseTimer = Math.max(0, Number(data.phaseTimer) || 0);
+    state.phaseDuration = Math.max(20, Number(data.phaseDuration) || 55);
+    state.energie = clamp(Number(data.energie) ?? 78, 0, 100);
+    state.humeur = clamp(Number(data.humeur) ?? 70, 0, 100);
+    state.relations = clamp(Number(data.relations) ?? 55, 0, 100);
+    state.argent = Math.max(0, Math.round(Number(data.argent) ?? 120));
+    state.ended = !!data.ended;
+    state.playTimeSec = Math.max(0, Number(data.playTimeSec) || 0);
+    state.exploredDistricts = data.exploredDistricts && typeof data.exploredDistricts === "object"
+      ? { ...data.exploredDistricts } : {};
+    state.hubsVisited = data.hubsVisited && typeof data.hubsVisited === "object"
+      ? { ...data.hubsVisited } : {};
+    state.npcMet = data.npcMet && typeof data.npcMet === "object" ? { ...data.npcMet } : {};
+    spawnNpcs(Array.isArray(data.npcs) ? data.npcs : null);
+    state.particles = [];
+    state.trail = [];
+    state.dialogOpen = false;
+    state.keys = Object.create(null);
+
+    const px = Number(data.player && data.player.x);
+    const py = Number(data.player && data.player.y);
+    state.player.x = Number.isFinite(px) ? clamp(px, TILE, WORLD_W - TILE) : 8 * TILE;
+    state.player.y = Number.isFinite(py) ? clamp(py, TILE, WORLD_H - TILE) : 10 * TILE;
+    state.player.facing = Number(data.player && data.player.facing) || 2;
+    state.player.angle = facingToAngle(state.player.facing);
+    state.player.angleTarget = state.player.angle;
+
+    const cx = Number(data.cam && data.cam.x);
+    const cy = Number(data.cam && data.cam.y);
+    state.cam.x = Number.isFinite(cx) ? cx : clamp(state.player.x - canvas.width / 2, 0, Math.max(0, WORLD_W - canvas.width));
+    state.cam.y = Number.isFinite(cy) ? cy : clamp(state.player.y - canvas.height / 2, 0, Math.max(0, WORLD_H - canvas.height));
+
+    closeDialog();
+    if (state.ended) {
+      state.running = false;
+      el.start.classList.add("hidden");
+      ending(true, "Partie terminée chargée depuis la sauvegarde.");
+    } else if (startRunning) {
+      state.running = true;
+      state.paused = false;
+      state.sessionActive = true;
+      el.start.classList.add("hidden");
+      if (el.btnInGameMenu) el.btnInGameMenu.classList.add("show");
+      toast("Sauvegarde chargée — " + JOURS[state.dayIndex] + ", " + PHASES[state.phaseIndex]);
+      burst(state.player.x, state.player.y, "#b8ff3c", 20);
+    }
+    markExploredFromPosition();
+    refreshHud();
+    refreshMenuUi();
+  }
+
+  function readLocalMirror() {
+    try {
+      return localStorage.getItem(SAVE_LS_KEY);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeLocalMirror(text) {
+    try {
+      localStorage.setItem(SAVE_LS_KEY, text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearLocalMirror() {
+    try { localStorage.removeItem(SAVE_LS_KEY); } catch (_) { /* ignore */ }
+  }
+
+  function downloadSaveText(text) {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = SAVE_FILENAME;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function ensureSaveFileHandle(createNew) {
+    if (!supportsFileSystemAccess()) return null;
+    if (saveIO.fileHandle) return saveIO.fileHandle;
+    try {
+      if (createNew) {
+        saveIO.fileHandle = await window.showSaveFilePicker({
+          suggestedName: SAVE_FILENAME,
+          types: [{ description: "Sauvegarde NeoVie", accept: { "text/plain": [".txt"] } }],
+        });
+      } else {
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{ description: "Sauvegarde NeoVie", accept: { "text/plain": [".txt"] } }],
+        });
+        saveIO.fileHandle = handle;
+      }
+      await idbSet(SAVE_HANDLE_KEY, saveIO.fileHandle);
+      refreshMenuUi();
+      return saveIO.fileHandle;
+    } catch (err) {
+      if (err && err.name === "AbortError") return null;
+      console.warn("File System Access:", err);
+      return null;
+    }
+  }
+
+  async function restoreSaveFileHandle() {
+    if (!supportsFileSystemAccess()) return;
+    try {
+      const handle = await idbGet(SAVE_HANDLE_KEY);
+      if (!handle) return;
+      const perm = await handle.queryPermission({ mode: "readwrite" });
+      if (perm === "granted") {
+        saveIO.fileHandle = handle;
+      } else {
+        const req = await handle.requestPermission({ mode: "readwrite" });
+        if (req === "granted") saveIO.fileHandle = handle;
+      }
+    } catch (err) {
+      console.warn("Handle restore:", err);
+    }
+    refreshMenuUi();
+  }
+
+  async function writeSaveFile(text) {
+    if (!saveIO.fileHandle) return false;
+    try {
+      const writable = await saveIO.fileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      return true;
+    } catch (err) {
+      console.warn("Écriture fichier:", err);
+      return false;
+    }
+  }
+
+  async function persistSave({ forceDownload = false, quiet = false } = {}) {
+    if (saveIO.writing) {
+      saveIO.dirty = true;
+      return false;
+    }
+    saveIO.writing = true;
+    try {
+      const text = serializeSave();
+      writeLocalMirror(text);
+      let fileOk = false;
+      if (saveIO.fileHandle) {
+        fileOk = await writeSaveFile(text);
+      }
+      if (forceDownload || (!fileOk && !supportsFileSystemAccess() && !quiet)) {
+        // export silencieux uniquement si demandé explicitement
+      }
+      if (forceDownload) downloadSaveText(text);
+      saveIO.lastWriteAt = performance.now();
+      saveIO.dirty = false;
+      if (!quiet) {
+        const mode = fileOk ? "fichier .txt" : "mémoire locale (+ export possible)";
+        toast("Sauvegarde OK (" + mode + ")");
+      }
+      refreshMenuUi();
+      return true;
+    } finally {
+      saveIO.writing = false;
+      if (saveIO.dirty) {
+        saveIO.dirty = false;
+        persistSave({ quiet: true });
+      }
+    }
+  }
+
+  function summarizeSaveText(text) {
+    try {
+      const data = parseSaveText(text);
+      const districts = data.exploredDistricts
+        ? Object.keys(data.exploredDistricts).filter((k) => data.exploredDistricts[k]).join(", ")
+        : "—";
+      const hubs = data.hubsVisited
+        ? Object.keys(data.hubsVisited).filter((k) => data.hubsVisited[k]).length
+        : 0;
+      return {
+        ok: true,
+        data,
+        label:
+          (JOURS[data.dayIndex] || "?") + " — " + (PHASES[data.phaseIndex] || "?") +
+          " · Énergie " + Math.round(data.energie || 0) +
+          " · " + Math.round(data.argent || 0) + " €" +
+          " · Hubs " + hubs +
+          " · Quartiers : " + (districts || "aucun"),
+      };
+    } catch (err) {
+      return { ok: false, error: err.message || String(err) };
+    }
+  }
+
+  function refreshMenuUi() {
+    const mirror = readLocalMirror();
+    const summary = mirror ? summarizeSaveText(mirror) : null;
+    const canContinue = state.paused && state.sessionActive && !state.ended;
+    if (canContinue) {
+      el.btnResume.hidden = false;
+      el.btnResume.textContent = "Continuer la partie";
+      el.saveSummary.classList.add("show");
+      el.saveSummary.textContent = "Partie en pause — progression sauvegardée. Tu peux aussi charger une autre sauvegarde ou régler la clé API.";
+      el.btnExportSave.hidden = false;
+    } else if (summary && summary.ok && !summary.data.ended) {
+      el.btnResume.hidden = false;
+      el.btnResume.textContent = "Reprendre la sauvegarde";
+      el.saveSummary.classList.add("show");
+      el.saveSummary.textContent = "Sauvegarde trouvée : " + summary.label;
+      el.btnExportSave.hidden = false;
+    } else if (summary && summary.ok && summary.data.ended) {
+      el.btnResume.hidden = true;
+      el.saveSummary.classList.add("show");
+      el.saveSummary.textContent = "Dernière partie terminée : " + summary.label;
+      el.btnExportSave.hidden = false;
+    } else {
+      el.btnResume.hidden = true;
+      el.saveSummary.classList.remove("show");
+      el.btnExportSave.hidden = !mirror;
+    }
+
+    el.btnPickSaveFile.hidden = !supportsFileSystemAccess();
+    const linked = !!saveIO.fileHandle;
+    el.saveHint.textContent = linked
+      ? "Fichier auto lié : les parties s’écrivent dans " + (saveIO.fileHandle.name || SAVE_FILENAME) + "."
+      : supportsFileSystemAccess()
+        ? "Astuce : lie un fichier .txt pour la sauvegarde automatique native."
+        : "Navigateur sans File System Access : miroir local + export/import .txt.";
+  }
+
+  async function loadFromText(text) {
+    const data = parseSaveText(text);
+    writeLocalMirror(
+      "# NeoVie Save v" + SAVE_VERSION + "\n" +
+      "# imported\n" +
+      JSON.stringify(data, null, 2) + "\n"
+    );
+    applySaveData(data, { startRunning: !data.ended });
+    await persistSave({ quiet: true });
+  }
+
+  async function loadFromFileBlob(file) {
+    const text = await file.text();
+    await loadFromText(text);
+  }
+
+  function buildMap() {
+    const m = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1) m[r][c] = 1;
+        else if ((c >= 23 && c <= 25) || (c >= 45 && c <= 47)) m[r][c] = 3;
+        else if ((r >= 16 && r <= 18) || (r >= 34 && r <= 36)) m[r][c] = 3;
+        else if (c <= 22 && r <= 15) m[r][c] = 4;
+        else if (c >= 26 && c <= 44 && r <= 15) m[r][c] = 6;
+        else if (c >= 48 && r <= 15) m[r][c] = 7;
+        else if (c <= 22 && r >= 19 && r <= 33) m[r][c] = 5;
+        else if (c >= 26 && c <= 44 && r >= 19 && r <= 33) m[r][c] = 2;
+        else if (c >= 48 && r >= 19 && r <= 33) m[r][c] = 9;
+        else if (r >= 37) m[r][c] = 8;
+        else m[r][c] = 0;
+      }
+    }
+    // carrefours
+    for (let r = 15; r <= 19; r++) {
+      for (let c = 22; c <= 26; c++) if (r > 0 && c > 0 && r < ROWS - 1 && c < COLS - 1) m[r][c] = 3;
+      for (let c = 44; c <= 48; c++) if (r > 0 && c > 0 && r < ROWS - 1 && c < COLS - 1) m[r][c] = 3;
+    }
+    for (let r = 33; r <= 37; r++) {
+      for (let c = 22; c <= 26; c++) if (r > 0 && c > 0 && r < ROWS - 1 && c < COLS - 1) m[r][c] = 3;
+      for (let c = 44; c <= 48; c++) if (r > 0 && c > 0 && r < ROWS - 1 && c < COLS - 1) m[r][c] = 3;
+    }
+    // ruelles
+    for (let c = 2; c <= 21; c++) { m[8][c] = 3; m[25][c] = 3; }
+    for (let r = 2; r <= 14; r++) { m[r][8] = 3; m[r][16] = 3; }
+    for (let r = 20; r <= 33; r++) { m[r][8] = 3; m[r][15] = 3; }
+    for (let c = 27; c <= 44; c++) { m[8][c] = 3; m[13][c] = 3; m[26][c] = 3; }
+    for (let r = 2; r <= 14; r++) { m[r][33] = 3; m[r][40] = 3; }
+    for (let r = 20; r <= 33; r++) { m[r][33] = 3; m[r][40] = 3; }
+    for (let c = 49; c <= 65; c++) { m[8][c] = 3; m[13][c] = 3; m[26][c] = 3; }
+    for (let r = 2; r <= 33; r++) { m[r][54] = 3; m[r][60] = 3; }
+    for (let c = 2; c <= 65; c++) m[41][c] = 3;
+    for (let r = 38; r <= 45; r++) { m[r][12] = 3; m[r][24] = 3; m[r][36] = 3; m[r][48] = 3; }
+    return m;
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function add(stat, delta) {
+    if (stat === "argent") state.argent = Math.max(0, Math.round(state.argent + delta));
+    else state[stat] = clamp(state[stat] + delta, 0, 100);
+    refreshHud();
+    burst(state.player.x, state.player.y - 10, delta >= 0 ? "#b8ff3c" : "#ff4d6d", 6);
+  }
+
+  function spend(amount) {
+    if (state.argent < amount) {
+      toast("Pas assez d’argent.");
+      burst(state.player.x, state.player.y - 8, "#ff4d6d", 8);
+      return false;
+    }
+    state.argent -= amount;
+    refreshHud();
+    return true;
+  }
+
+  function barTone(value) {
+    if (value < 25) return ["#ff4d6d", "#ff8fa3"];
+    if (value < 50) return ["#ffc14a", "#ffe08a"];
+    return ["#00f0ff", "#b8ff3c"];
+  }
+
+  function refreshHud() {
+    const setBar = (node, pctNode, value) => {
+      const [a, b] = barTone(value);
+      node.style.width = value + "%";
+      node.style.background = `linear-gradient(90deg, ${a}, ${b})`;
+      node.style.boxShadow = `0 0 12px ${a}99`;
+      pctNode.textContent = Math.round(value) + "%";
+    };
+    setBar(el.barEnergie, el.pctEnergie, state.energie);
+    setBar(el.barHumeur, el.pctHumeur, state.humeur);
+    setBar(el.barRelations, el.pctRelations, state.relations);
+    el.valArgent.textContent = state.argent + " €";
+    el.clock.textContent = JOURS[state.dayIndex] + " — " + PHASES[state.phaseIndex];
+    el.dayCount.textContent = "Jour " + (state.dayIndex + 1);
+    const left = Math.max(0, Math.ceil(state.phaseDuration - state.phaseTimer));
+    const district = currentDistrictName();
+    el.phaseHint.textContent = state.ended
+      ? "Partie terminée"
+      : (district ? district + " · " : "") + PHASES[state.phaseIndex] + " · auto ~" + left + "s";
+
+    const progress = clamp(state.phaseTimer / state.phaseDuration, 0, 1);
+    [...el.phaseTrack.children].forEach((span, i) => {
+      span.classList.toggle("on", i <= state.phaseIndex);
+      span.style.setProperty("--p", i < state.phaseIndex ? 1 : i === state.phaseIndex ? progress : 0);
+    });
+  }
+
+  function currentDistrictName() {
+    const c = state.player.x / TILE;
+    const r = state.player.y / TILE;
+    if (r >= 37) return "Port";
+    if (c < 23 && r < 16) return "Résidentiel";
+    if (c >= 26 && c < 45 && r < 16) return "Travail";
+    if (c >= 48 && r < 16) return "Campus";
+    if (c < 23 && r >= 19 && r < 34) return "Commerces";
+    if (c >= 26 && c < 45 && r >= 19 && r < 34) return "Parc";
+    if (c >= 48 && r >= 19 && r < 34) return "Nightlife";
+    return "Avenue";
+  }
+
+  function markExploredFromPosition() {
+    const name = currentDistrictName();
+    if (!name || name === "Avenue") return;
+    if (!state.exploredDistricts[name]) {
+      state.exploredDistricts[name] = true;
+      if (state.running) {
+        toast("Quartier découvert : " + name);
+        persistSave({ quiet: true });
+      }
+    }
+  }
+
+  let toastHide = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastHide);
+    toastHide = setTimeout(() => el.toast.classList.remove("show"), 2200);
+  }
+
+  function openDialog(data) {
+    state.dialogOpen = true;
+    el.dlgTitle.textContent = data.titre;
+    el.dlgText.textContent = data.texte;
+    el.dlgChoices.innerHTML = "";
+
+    const free = !!data.freeChat;
+    if (el.dlgFreeChat) el.dlgFreeChat.classList.toggle("show", free);
+    if (el.dlgShortcutsLabel) el.dlgShortcutsLabel.classList.toggle("show", free && data.choix && data.choix.length);
+    if (el.dlgChatInput) {
+      el.dlgChatInput.disabled = false;
+      if (!data.keepInput) el.dlgChatInput.value = "";
+    }
+    if (el.btnDlgSend) el.btnDlgSend.disabled = false;
+
+    (data.choix || []).forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = (i + 1) + ". " + c.label;
+      if (c.secondary) b.classList.add("secondary");
+      b.addEventListener("click", () => {
+        closeDialog();
+        c.apply();
+        checkEnd();
+      });
+      el.dlgChoices.appendChild(b);
+    });
+    el.overlay.classList.add("open");
+    if (typeof syncTouchUiFlags === "function") syncTouchUiFlags();
+    if (free && el.dlgChatInput && !el.dlgChatInput.disabled) {
+      setTimeout(() => el.dlgChatInput.focus(), 30);
+    }
+  }
+
+  function closeDialog() {
+    state.dialogOpen = false;
+    el.overlay.classList.remove("open");
+    el.dlgChoices.innerHTML = "";
+    if (el.dlgFreeChat) el.dlgFreeChat.classList.remove("show");
+    if (el.dlgShortcutsLabel) el.dlgShortcutsLabel.classList.remove("show");
+    if (el.dlgChatInput) {
+      el.dlgChatInput.value = "";
+      el.dlgChatInput.disabled = false;
+    }
+    if (el.btnDlgSend) el.btnDlgSend.disabled = false;
+    if (typeof syncTouchUiFlags === "function") syncTouchUiFlags();
+  }
+
+  function advancePhase(fraction = 1) {
+    state.phaseTimer += state.phaseDuration * fraction;
+    if (state.phaseTimer >= state.phaseDuration) {
+      state.phaseTimer = 0;
+      state.phaseIndex += 1;
+      if (state.phaseIndex >= PHASES.length) nextDay();
+      else {
+        passivePhaseEffects();
+        toast("Il est " + PHASES[state.phaseIndex].toLowerCase() + ".");
+        burst(state.player.x, state.player.y - 40, "#00f0ff", 18);
+      }
+    }
+    refreshHud();
+  }
+
+  function nextDay() {
+    state.phaseIndex = 0;
+    state.phaseTimer = 0;
+    state.dayIndex += 1;
+    if (state.dayIndex >= JOURS.length) {
+      ending(true);
+      return;
+    }
+    add("energie", 15);
+    toast("Nouveau jour : " + JOURS[state.dayIndex] + ".");
+    burst(state.player.x, state.player.y - 40, "#ff2bd6", 22);
+    refreshHud();
+  }
+
+  function passivePhaseEffects() {
+    add("energie", state.phaseIndex >= 3 ? -6 : -3);
+    if (state.dayIndex < 5 && state.phaseIndex === 2) add("humeur", -2);
+  }
+
+  function checkEnd() {
+    if (state.ended) return;
+    if (state.energie <= 0) ending(false, "Tu es à bout de forces. Ton corps a décidé pour toi : pause forcée.");
+    else if (state.humeur <= 0) ending(false, "Le moral a touché le fond. Cette semaine t’a trop pris.");
+  }
+
+  function ending(success, custom) {
+    state.ended = true;
+    state.running = false;
+    const score = Math.round(
+      state.energie * 0.2 + state.humeur * 0.3 + state.relations * 0.3 + Math.min(state.argent, 300) * 0.2
+    );
+    openDialog({
+      titre: success ? "Fin de la semaine" : "Coup de frein",
+      texte: (custom || (success
+        ? "Tu as tenu sept jours dans le flux du quotidien. Pas parfait, mais vivant."
+        : "La partie s’arrête ici.")) +
+        "\n\nÉnergie " + Math.round(state.energie) +
+        " · Humeur " + Math.round(state.humeur) +
+        " · Relations " + Math.round(state.relations) +
+        " · Argent " + state.argent + " €" +
+        "\nScore : " + score + "/100",
+      choix: [
+        { label: "Nouvelle partie", apply: () => resetGame(true) },
+        { label: "Menu d’accueil", apply: () => {
+          state.sessionActive = false;
+          state.paused = false;
+          el.start.classList.remove("hidden");
+          if (el.btnInGameMenu) el.btnInGameMenu.classList.remove("show");
+          refreshMenuUi();
+        }, secondary: true },
+      ],
+    });
+    persistSave({ quiet: true });
+    refreshHud();
+  }
+
+  function resetGame(autoStart) {
+    Object.assign(state, {
+      running: !!autoStart,
+      dayIndex: 0,
+      phaseIndex: 0,
+      phaseTimer: 0,
+      energie: 78,
+      humeur: 70,
+      relations: 55,
+      argent: 120,
+      dialogOpen: false,
+      ended: false,
+      paused: false,
+      sessionActive: !!autoStart,
+      mountedVehicleId: null,
+      particles: [],
+      trail: [],
+      exploredDistricts: {},
+      hubsVisited: {},
+      npcMet: {},
+      playTimeSec: 0,
+    });
+    spawnNpcs(null);
+    spawnVehicles();
+    state.player.x = 8 * TILE;
+    state.player.y = 10 * TILE;
+    state.player.facing = 2;
+    state.player.angle = Math.PI / 2;
+    state.player.angleTarget = Math.PI / 2;
+    state.player.speed = state.walkSpeed || 165;
+    state.player.w = 22;
+    state.player.h = 26;
+    state.cam.x = clamp(state.player.x - canvas.width / 2, 0, Math.max(0, WORLD_W - canvas.width));
+    state.cam.y = clamp(state.player.y - canvas.height / 2, 0, Math.max(0, WORLD_H - canvas.height));
+    closeDialog();
+    if (autoStart) {
+      el.start.classList.add("hidden");
+      if (el.btnInGameMenu) el.btnInGameMenu.classList.add("show");
+      markExploredFromPosition();
+      toast("Métropole synchronisée. 7 quartiers à explorer !");
+      burst(state.player.x, state.player.y, "#00f0ff", 28);
+      persistSave({ quiet: true });
+    } else {
+      if (el.btnInGameMenu) el.btnInGameMenu.classList.remove("show");
+      refreshMenuUi();
+    }
+    refreshHud();
+  }
+
+  function tileAt(px, py) {
+    const c = Math.floor(px / TILE);
+    const r = Math.floor(py / TILE);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return 1;
+    return MAP[r][c];
+  }
+
+  function solidTile(tx, ty) {
+    return tileAt(tx, ty) === 1;
+  }
+
+  function solidBuilding(px, py) {
+    for (const b of buildings) {
+      const pad = 6;
+      if (px > b.x + pad && px < b.x + b.w - pad && py > b.y + pad && py < b.y + b.d - pad) return true;
+    }
+    for (const tr of trees) {
+      if ((px - tr.x) ** 2 + (py - tr.y) ** 2 < 14 * 14) return true;
+    }
+    return false;
+  }
+
+  function blocked(px, py) {
+    return solidTile(px, py) || solidBuilding(px, py);
+  }
+
+  function tryMove(dx, dy, dt) {
+    const p = state.player;
+    const mounted = !!state.mountedVehicleId;
+    const nx = p.x + dx * p.speed * dt;
+    const ny = p.y + dy * p.speed * dt;
+    const hw = mounted ? p.w * 0.42 : p.w * 0.32;
+    const hh = mounted ? p.h * 0.36 : p.h * 0.28;
+    if (!blocked(nx - hw, p.y - hh) && !blocked(nx + hw, p.y - hh) &&
+        !blocked(nx - hw, p.y + hh) && !blocked(nx + hw, p.y + hh)) {
+      p.x = nx;
+    }
+    if (!blocked(p.x - hw, ny - hh) && !blocked(p.x + hw, ny - hh) &&
+        !blocked(p.x - hw, ny + hh) && !blocked(p.x + hw, ny + hh)) {
+      p.y = ny;
+    }
+    if (dx !== 0 || dy !== 0) {
+      p.angleTarget = Math.atan2(dy, dx);
+      if (Math.abs(dx) > Math.abs(dy)) p.facing = dx > 0 ? 1 : 3;
+      else p.facing = dy > 0 ? 2 : 0;
+      if (Math.random() < (mounted ? 0.55 : 0.4)) {
+        state.trail.push({
+          x: p.x, y: p.y + 10,
+          life: 0.35, max: 0.35,
+          color: mounted ? "#ff2bd6" : (state.phaseIndex >= 4 ? "#ff2bd6" : "#00f0ff"),
+        });
+      }
+      markExploredFromPosition();
+    }
+    const mv = getMountedVehicle();
+    if (mv) {
+      mv.x = p.x;
+      mv.y = p.y;
+      mv.facing = p.facing;
+      mv.angleTarget = p.angleTarget;
+    }
+  }
+
+  function nearLieu() {
+    const p = state.player;
+    let best = null;
+    let bestD = Infinity;
+    for (const l of lieux) {
+      const cx = l.x + l.w / 2;
+      const cy = l.y + l.d / 2;
+      const d = Math.hypot(p.x - cx, p.y - cy);
+      if (d < TILE * 1.55 && d < bestD) {
+        best = l;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  function interact() {
+    if (!state.running || state.dialogOpen || state.ended || state.paused) return;
+    if (state.mountedVehicleId) {
+      dismountVehicle();
+      return;
+    }
+    const car = nearRideableVehicle();
+    if (car) {
+      mountVehicle(car);
+      return;
+    }
+    const npc = nearNpc();
+    if (npc) {
+      burst(npc.x, npc.y - 8, npc.color.accent, 10);
+      openNpcDialog(npc);
+      return;
+    }
+    const l = nearLieu();
+    if (!l) {
+      toast("Approche-toi d’un hub, d’un habitant ou d’une Lambo.");
+      return;
+    }
+    state.hubsVisited[l.id] = true;
+    burst(l.x + l.w / 2, l.y + l.d / 2, l.neon, 14);
+    openDialog(l.actions(state));
+    persistSave({ quiet: true });
+  }
+
+  function burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 20 + Math.random() * 90;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 0.4 + Math.random() * 0.5,
+        max: 0.9,
+        color,
+        size: 1.5 + Math.random() * 2.5,
+      });
+    }
+  }
+
+  function skyColors() {
+    switch (state.phaseIndex) {
+      case 0: return ["#14305a", "#2a6cff", "#ff9e6a"];
+      case 1: return ["#0d2a55", "#1ec8ff", "#7af0ff"];
+      case 2: return ["#1a2458", "#5b4dff", "#ff7ad9"];
+      case 3: return ["#1a1040", "#ff2bd6", "#ff8a3d"];
+      default: return ["#050814", "#151a38", "#2a0a40"];
+    }
+  }
+
+  function updateCamera(dt) {
+    const targetX = state.player.x - canvas.width / 2;
+    const targetY = state.player.y - canvas.height / 2;
+    const maxX = Math.max(0, WORLD_W - canvas.width);
+    const maxY = Math.max(0, WORLD_H - canvas.height);
+    const tx = clamp(targetX, 0, maxX);
+    const ty = clamp(targetY, 0, maxY);
+    const k = 1 - Math.pow(0.001, dt);
+    state.cam.x += (tx - state.cam.x) * k;
+    state.cam.y += (ty - state.cam.y) * k;
+  }
+
+  function shade(hex, amt) {
+    const n = hex.replace("#", "");
+    const num = parseInt(n.length === 3 ? n.split("").map((c) => c + c).join("") : n, 16);
+    let r = (num >> 16) + amt;
+    let g = ((num >> 8) & 0xff) + amt;
+    let b = (num & 0xff) + amt;
+    r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  /** Faux relief 2.5D détaillé selon style architectural */
+  function drawFaux3DBuilding(b, highlight, t) {
+    const style = b.style || (
+      b.kind === "office" ? "tower" :
+      b.kind === "home" ? "house" :
+      b.kind === "shop" ? "shop" :
+      b.kind === "park" ? "park" : "house"
+    );
+    const depth = b.h;
+    const skew = depth * 0.38;
+    const x = b.x, y = b.y, w = b.w, d = b.d;
+    const pulse = 0.55 + 0.45 * Math.sin(t * 0.004 + x * 0.01);
+
+    // ombre portée allongée
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + d - 2);
+    ctx.lineTo(x + w + 8, y + d - 2);
+    ctx.lineTo(x + w + 18 + skew * 0.25, y + d + 14);
+    ctx.lineTo(x + 10 + skew * 0.15, y + d + 14);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.save();
+    ctx.shadowColor = b.neon;
+    ctx.shadowBlur = highlight ? 26 : 12 * pulse;
+
+    // face latérale droite
+    ctx.fillStyle = shade(b.neon, -125);
+    ctx.beginPath();
+    ctx.moveTo(x + w, y);
+    ctx.lineTo(x + w + skew * 0.55, y - depth);
+    ctx.lineTo(x + w + skew * 0.55, y + d - depth);
+    ctx.lineTo(x + w, y + d);
+    ctx.closePath();
+    ctx.fill();
+    // nervures latérales
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = b.neon + "55";
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 3; i++) {
+      const yy = y + (d * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(x + w, yy);
+      ctx.lineTo(x + w + skew * 0.55, yy - depth);
+      ctx.stroke();
+    }
+
+    // face avant
+    const front = ctx.createLinearGradient(x, y, x, y + d);
+    front.addColorStop(0, shade(b.neon, -55));
+    front.addColorStop(0.45, shade(b.neon, -95));
+    front.addColorStop(1, "#070d1c");
+    ctx.fillStyle = front;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x, y + d); ctx.lineTo(x + w, y + d); ctx.lineTo(x + w, y);
+    ctx.closePath();
+    ctx.fill();
+
+    // bandeaux d'étages
+    const floors = Math.max(2, Math.floor(depth / 18) + (style === "tower" ? 2 : 0));
+    ctx.strokeStyle = b.accent + "66";
+    ctx.lineWidth = 1;
+    for (let f = 1; f < floors; f++) {
+      const fy = y + (d * f) / floors;
+      ctx.beginPath();
+      ctx.moveTo(x + 3, fy);
+      ctx.lineTo(x + w - 3, fy);
+      ctx.stroke();
+    }
+
+    // pilastres
+    ctx.fillStyle = b.neon + "33";
+    ctx.fillRect(x + 3, y + 4, 4, d - 10);
+    ctx.fillRect(x + w - 7, y + 4, 4, d - 10);
+
+    // frise néon horizontale
+    ctx.shadowColor = b.neon;
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = b.neon;
+    ctx.globalAlpha = 0.55 + 0.25 * pulse;
+    ctx.fillRect(x + 6, y + 5, w - 12, 3);
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    drawDetailedRoof(b, style, skew, depth, t);
+    drawArchitecturalDetails(b, style, t);
+    drawWindows(b, t, floors);
+
+    // plaque label
+    ctx.fillStyle = "rgba(4, 10, 24, 0.88)";
+    const lx = x + 8, ly = y + d - 22;
+    roundRectPath(lx, ly, w - 16, 16, 5);
+    ctx.fill();
+    ctx.strokeStyle = b.neon + "88";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = highlight ? "#ffffff" : b.accent;
+    ctx.font = "700 11px Rajdhani, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(b.label, x + w / 2, ly + 8);
+
+    if (highlight && !state.dialogOpen) {
+      const bob = Math.sin(t * 0.008) * 3;
+      ctx.strokeStyle = "#b8ff3c";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      roundRectPath(x - 4, y - depth - 16, w + skew * 0.55 + 8, d + depth + 24, 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#b8ff3c";
+      ctx.font = "700 11px Orbitron, sans-serif";
+      ctx.shadowColor = "#b8ff3c";
+      ctx.shadowBlur = 10;
+      ctx.fillText("INTERAGIR", x + w / 2, y - depth - 22 + bob);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  function drawDetailedRoof(b, style, skew, depth, t) {
+    const x = b.x, y = b.y, w = b.w, d = b.d;
+    const roofY = y - depth;
+    const sx = skew * 0.55;
+
+    if (style === "house") {
+      // toit à deux pentes
+      ctx.fillStyle = shade(b.neon, -40);
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y + 2);
+      ctx.lineTo(x + w * 0.5 + sx * 0.35, roofY - 14);
+      ctx.lineTo(x + w + 4, y + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = b.accent;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5 + sx * 0.35, roofY - 14);
+      ctx.lineTo(x + w + 4 + sx * 0.4, y + 2 - depth * 0.15);
+      ctx.lineTo(x + w + 4, y + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // cheminée
+      ctx.fillStyle = shade(b.neon, -80);
+      ctx.fillRect(x + w * 0.72, roofY - 6, 8, 18);
+      ctx.fillStyle = b.neon;
+      ctx.fillRect(x + w * 0.72 - 1, roofY - 8, 10, 3);
+    } else if (style === "tower") {
+      // plateau + couronne
+      ctx.fillStyle = b.accent;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, y);
+      ctx.lineTo(x - 3 + sx, roofY);
+      ctx.lineTo(x + w + 3 + sx, roofY);
+      ctx.lineTo(x + w + 3, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // helipad / antennes
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + w * 0.3 + sx * 0.5, roofY + 6, w * 0.4, 10);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5 + sx * 0.5, roofY + 6);
+      ctx.lineTo(x + w * 0.5 + sx * 0.5, roofY + 16);
+      ctx.moveTo(x + w * 0.3 + sx * 0.5, roofY + 11);
+      ctx.lineTo(x + w * 0.7 + sx * 0.5, roofY + 11);
+      ctx.stroke();
+      for (let i = 0; i < 2 + b.variant; i++) {
+        const ax = x + 10 + i * 14 + sx * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(ax, roofY);
+        ctx.lineTo(ax, roofY - 10 - i * 5);
+        ctx.stroke();
+        ctx.fillStyle = b.neon;
+        ctx.shadowColor = b.neon;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(ax, roofY - 12 - i * 5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    } else if (style === "shop" || style === "club") {
+      // auvent + toiture plate
+      ctx.fillStyle = shade(b.neon, -70);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * 0.5, roofY + 8);
+      ctx.lineTo(x + w + sx * 0.5, roofY + 8);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      // auvent avant
+      ctx.fillStyle = b.neon;
+      ctx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 0.006);
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + d * 0.35);
+      ctx.lineTo(x + w + 6, y + d * 0.35);
+      ctx.lineTo(x + w + 2, y + d * 0.48);
+      ctx.lineTo(x - 2, y + d * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = b.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (style === "club") {
+        // enseigne verticale
+        ctx.fillStyle = b.neon;
+        ctx.shadowColor = b.neon;
+        ctx.shadowBlur = 14;
+        ctx.fillRect(x - 8, y + 8, 6, d * 0.55);
+        ctx.shadowBlur = 0;
+      }
+    } else if (style === "park") {
+      // dôme / serre
+      ctx.fillStyle = b.accent + "cc";
+      ctx.beginPath();
+      ctx.moveTo(x, y + 6);
+      ctx.quadraticCurveTo(x + w * 0.5 + sx * 0.3, roofY - 8, x + w, y + 6);
+      ctx.lineTo(x + w + sx * 0.4, roofY + 18);
+      ctx.quadraticCurveTo(x + w * 0.5 + sx * 0.5, roofY - 2, x + sx * 0.4, roofY + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // nervures du dôme
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5, y + 6);
+      ctx.lineTo(x + w * 0.5 + sx * 0.35, roofY - 4);
+      ctx.stroke();
+    } else if (style === "campus") {
+      ctx.fillStyle = b.accent;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * 0.55, roofY);
+      ctx.lineTo(x + w + sx * 0.55, roofY);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      // fronton
+      ctx.fillStyle = shade(b.neon, -30);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.15, y + 4);
+      ctx.lineTo(x + w * 0.5, y - 16);
+      ctx.lineTo(x + w * 0.85, y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.stroke();
+    } else if (style === "port") {
+      ctx.fillStyle = shade(b.neon, -60);
+      ctx.beginPath();
+      ctx.moveTo(x - 2, y);
+      ctx.lineTo(x - 2 + sx * 0.4, roofY + 12);
+      ctx.lineTo(x + w + 2 + sx * 0.4, roofY + 12);
+      ctx.lineTo(x + w + 2, y);
+      ctx.closePath();
+      ctx.fill();
+      // grues / mats
+      ctx.strokeStyle = b.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.2, roofY + 12);
+      ctx.lineTo(x + w * 0.2, roofY - 18);
+      ctx.lineTo(x + w * 0.55, roofY - 4);
+      ctx.stroke();
+      ctx.fillStyle = b.neon;
+      ctx.shadowColor = b.neon;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.2, roofY - 20, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    } else if (style === "loft") {
+      ctx.fillStyle = b.accent;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * 0.55, roofY);
+      ctx.lineTo(x + w + sx * 0.55, roofY);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // terrasse garde-corps
+      for (let i = 0; i < 5; i++) {
+        const px = x + 8 + i * ((w - 16) / 4) + sx * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(px, roofY);
+        ctx.lineTo(px, roofY - 8);
+        ctx.stroke();
+      }
+    } else if (style === "kiosk") {
+      ctx.fillStyle = b.neon;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 8);
+      ctx.lineTo(x + w * 0.5 + sx * 0.2, roofY - 6);
+      ctx.lineTo(x + w + 6, y + 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = b.accent;
+      ctx.stroke();
+    } else if (style === "lab") {
+      ctx.fillStyle = shade(b.accent, -20);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * 0.55, roofY);
+      ctx.lineTo(x + w + sx * 0.55, roofY);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      // dôme capteur
+      ctx.fillStyle = b.neon;
+      ctx.shadowColor = b.neon;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5 + sx * 0.3, roofY + 2, 8, Math.PI, 0);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    } else {
+      ctx.fillStyle = b.accent;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * 0.55, roofY);
+      ctx.lineTo(x + w + sx * 0.55, roofY);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.stroke();
+    }
+  }
+
+  function drawArchitecturalDetails(b, style, t) {
+    const x = b.x, y = b.y, w = b.w, d = b.d;
+    // balcons
+    if (style === "tower" || style === "loft" || style === "house") {
+      const rows = style === "tower" ? 3 : 1;
+      for (let i = 0; i < rows; i++) {
+        const by = y + 12 + i * (d / (rows + 1));
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.fillRect(x + w * 0.55, by, w * 0.38, 5);
+        ctx.strokeStyle = b.accent;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + w * 0.55, by - 6, w * 0.38, 6);
+      }
+    }
+    // vitrine shop
+    if (style === "shop" || style === "club") {
+      ctx.fillStyle = "rgba(200,240,255,0.15)";
+      ctx.fillRect(x + 10, y + d * 0.42, w - 20, d * 0.28);
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = b.neon;
+      ctx.shadowBlur = 8;
+      ctx.strokeRect(x + 10, y + d * 0.42, w - 20, d * 0.28);
+      ctx.shadowBlur = 0;
+      // reflets
+      ctx.strokeStyle = "rgba(255,255,255,0.25)";
+      ctx.beginPath();
+      ctx.moveTo(x + 14, y + d * 0.45);
+      ctx.lineTo(x + 22, y + d * 0.66);
+      ctx.stroke();
+    }
+    // containers stripes port
+    if (style === "port") {
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i % 2 ? b.neon + "66" : b.accent + "55";
+        ctx.fillRect(x + 8, y + 10 + i * 12, w - 16, 8);
+      }
+    }
+  }
+
+  function drawWindows(b, t, floorsHint) {
+    const style = b.style || "house";
+    const rows = floorsHint || (b.kind === "office" ? 5 : 2);
+    const cols = Math.max(2, Math.floor(b.w / 16));
+    const top = b.y + 10;
+    const usable = Math.max(20, b.d - 34);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const wx = b.x + 12 + c * ((b.w - 24) / cols);
+        const wy = top + r * (usable / rows);
+        if (wy > b.y + b.d - 28) continue;
+        const on = ((Math.floor(t / 360) + c * 3 + r * 5 + Math.floor(b.x)) % (b.variant === 2 ? 5 : 7)) !== 0;
+        const ww = style === "tower" ? 8 : style === "house" ? 10 : 9;
+        const wh = style === "tower" ? 7 : 9;
+        // chambranle
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+        ctx.fillStyle = on ? b.neon : "rgba(12,20,40,0.92)";
+        ctx.globalAlpha = on ? 0.92 : 0.75;
+        if (on) {
+          ctx.shadowColor = b.neon;
+          ctx.shadowBlur = 7;
+        }
+        ctx.fillRect(wx, wy, ww, wh);
+        // croisillon
+        if (style === "house" || style === "campus") {
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "rgba(0,0,0,0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(wx + ww / 2, wy);
+          ctx.lineTo(wx + ww / 2, wy + wh);
+          ctx.moveTo(wx, wy + wh / 2);
+          ctx.lineTo(wx + ww, wy + wh / 2);
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+    }
+    // porte avec perron
+    const doorW = style === "tower" ? 16 : 14;
+    const doorH = 18;
+    const dx = b.x + b.w * 0.5 - doorW / 2;
+    const dy = b.y + b.d - doorH - 2;
+    ctx.fillStyle = "#050810";
+    ctx.fillRect(dx - 3, dy + doorH - 2, doorW + 6, 4);
+    ctx.fillStyle = shade(b.neon, -50);
+    ctx.fillRect(dx, dy, doorW, doorH);
+    ctx.strokeStyle = b.accent;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(dx, dy, doorW, doorH);
+    ctx.fillStyle = b.accent;
+    ctx.fillRect(dx + doorW - 4, dy + doorH * 0.45, 2, 2);
+    // marquises lumière
+    ctx.fillStyle = b.neon + "55";
+    ctx.fillRect(dx - 2, dy - 3, doorW + 4, 2);
+  }
+
+  function drawTree(tr, t) {
+    const sway = Math.sin(t * 0.002 + tr.x) * 2;
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.ellipse(tr.x + 4, tr.y + 8, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // tronc extrudé
+    ctx.fillStyle = "#3a2a1a";
+    ctx.fillRect(tr.x - 3, tr.y - tr.h * 0.35, 6, tr.h * 0.45);
+    ctx.fillStyle = "#2a1c10";
+    ctx.beginPath();
+    ctx.moveTo(tr.x + 3, tr.y - tr.h * 0.35);
+    ctx.lineTo(tr.x + 8, tr.y - tr.h * 0.55);
+    ctx.lineTo(tr.x + 3, tr.y);
+    ctx.fill();
+    const colors = ["#3dff8a", "#b8ff3c", "#6dffb0"];
+    ctx.fillStyle = colors[tr.hue];
+    ctx.shadowColor = colors[tr.hue];
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(tr.x + sway, tr.y - tr.h * 0.55, 14, 0, Math.PI * 2);
+    ctx.arc(tr.x - 8 + sway, tr.y - tr.h * 0.4, 10, 0, Math.PI * 2);
+    ctx.arc(tr.x + 9 + sway, tr.y - tr.h * 0.42, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPlayer(t) {
+    const p = state.player;
+    const isMoving = moving();
+    const bob = Math.sin(t / 120) * (isMoving ? 2.4 : 0.6);
+    const ang = Number.isFinite(p.angle) ? p.angle : facingToAngle(p.facing);
+    // orientation visuelle douce (sprite face « bas » par défaut)
+    const turnVis = normalizeAngle(ang - Math.PI / 2);
+    const lean = Math.sin(turnVis) * -2.2;
+
+    const glow = ctx.createRadialGradient(p.x, p.y + 14, 2, p.x, p.y + 14, 26);
+    glow.addColorStop(0, "rgba(0, 240, 255, 0.45)");
+    glow.addColorStop(1, "rgba(0, 240, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 14, 18, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // faux volume joueur
+    ctx.save();
+    ctx.translate(p.x + lean, p.y + bob);
+    ctx.rotate(turnVis * 0.42);
+    ctx.fillStyle = "#0a1428";
+    ctx.beginPath();
+    ctx.moveTo(10, -2);
+    ctx.lineTo(14, -18);
+    ctx.lineTo(14, 8);
+    ctx.lineTo(10, 16);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#121a33";
+    roundRectPath(-11, -2, 22, 18, 6);
+    ctx.fill();
+    ctx.strokeStyle = "#00f0ff";
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = "#ff2bd6";
+    ctx.shadowColor = "#ff2bd6";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(0, 5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const hg = ctx.createLinearGradient(-8, -20, 8, -4);
+    hg.addColorStop(0, "#d7ecff");
+    hg.addColorStop(1, "#8eb7e0");
+    ctx.fillStyle = hg;
+    roundRectPath(-8, -20, 16, 14, 5);
+    ctx.fill();
+
+    ctx.fillStyle = "#061018";
+    roundRectPath(-7, -16, 14, 6, 3);
+    ctx.fill();
+    const vg = ctx.createLinearGradient(-6, -16, 6, -10);
+    vg.addColorStop(0, "#00f0ff");
+    vg.addColorStop(1, "#ff2bd6");
+    ctx.fillStyle = vg;
+    ctx.globalAlpha = 0.85;
+    roundRectPath(-6, -15, 12, 4, 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    const swing = isMoving ? Math.sin(t / 70) * 4 : 0;
+    ctx.fillStyle = "#1a2748";
+    roundRectPath(-9, 14, 7, 11 + swing * 0.2, 3);
+    ctx.fill();
+    roundRectPath(2, 14, 7, 11 - swing * 0.2, 3);
+    ctx.fill();
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillRect(-8, 23, 5, 2);
+    ctx.fillRect(3, 23, 5, 2);
+
+    ctx.strokeStyle = "#7af7ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-11, 2);
+    ctx.lineTo(-14, 10 + swing * 0.3);
+    ctx.moveTo(11, 2);
+    ctx.lineTo(14, 10 - swing * 0.3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTile(c, r, t) {
+    const tile = MAP[r][c];
+    const x = c * TILE;
+    const y = r * TILE;
+    if (tile === 1) {
+      // mur périphérie en faux volume
+      ctx.fillStyle = "#070d1c";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = "#101a33";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 8, y - 10);
+      ctx.lineTo(x + TILE + 8, y - 10);
+      ctx.lineTo(x + TILE, y);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,240,255,0.15)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      return;
+    }
+    if (tile === 2) {
+      ctx.fillStyle = state.phaseIndex >= 4 ? "#0c1f18" : "#0f2a22";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = "#1f6b4a";
+      ctx.fillRect(x + 6, y + 8, 5, 5);
+      ctx.fillRect(x + 22, y + 18, 4, 4);
+      ctx.fillStyle = "#b8ff3c44";
+      ctx.fillRect(x + 10, y + 10, 2, 2);
+    } else if (tile === 3) {
+      const pulse = 0.2 + 0.12 * Math.sin(t * 0.004 + c * 0.35 + r * 0.2);
+      ctx.fillStyle = "#121a33";
+      ctx.fillRect(x, y, TILE, TILE);
+      // fausse perspective route : lignes centrales
+      ctx.fillStyle = `rgba(0, 240, 255, ${pulse})`;
+      if (MAP[r][clamp(c - 1, 0, COLS - 1)] === 3 && MAP[r][clamp(c + 1, 0, COLS - 1)] === 3) {
+        ctx.fillRect(x + 4, y + TILE / 2 - 1, TILE - 8, 2);
+      } else {
+        ctx.fillRect(x + TILE / 2 - 1, y + 4, 2, TILE - 8);
+      }
+      ctx.fillStyle = `rgba(255, 43, 214, ${pulse * 0.4})`;
+      ctx.fillRect(x + 1, y + 1, TILE - 2, 1);
+    } else if (tile === 4) {
+      ctx.fillStyle = "#10182e";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = "rgba(0,240,255,0.08)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = "rgba(0,240,255,0.05)";
+      ctx.fillRect(x + 2, y + 2, TILE - 4, 3);
+    } else if (tile === 5) {
+      ctx.fillStyle = "#181028";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = "rgba(255,122,60,0.12)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = "rgba(255,43,214,0.06)";
+      ctx.fillRect(x + 3, y + TILE - 8, TILE - 6, 4);
+    } else if (tile === 6) {
+      ctx.fillStyle = "#141820";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = "rgba(255,193,74,0.1)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = "rgba(255,193,74,0.07)";
+      ctx.fillRect(x + 8, y + 8, TILE - 16, TILE - 16);
+    } else if (tile === 7) {
+      ctx.fillStyle = "#101828";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = "rgba(110,203,255,0.14)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = "rgba(110,203,255,0.08)";
+      ctx.fillRect(x + 6, y + TILE - 10, TILE - 12, 5);
+    } else if (tile === 8) {
+      ctx.fillStyle = "#0c1c22";
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = "rgba(61,214,198,0.14)";
+      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = "rgba(61,214,198,0.1)";
+      ctx.fillRect(x + 2, y + TILE / 2, TILE - 4, 3);
+    } else if (tile === 9) {
+      ctx.fillStyle = "#1a1024";
+      ctx.fillRect(x, y, TILE, TILE);
+      const pulse = 0.08 + 0.06 * Math.sin(t * 0.005 + c);
+      ctx.fillStyle = `rgba(255,43,214,${pulse})`;
+      ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+    } else {
+      ctx.fillStyle = "#10182e";
+      ctx.fillRect(x, y, TILE, TILE);
+    }
+  }
+
+  function drawMinimap() {
+    const mw = 118;
+    const mh = 82;
+    const ox = canvas.width - mw - 14;
+    const oy = 14;
+    const sx = mw / WORLD_W;
+    const sy = mh / WORLD_H;
+    ctx.fillStyle = "rgba(4,10,24,0.78)";
+    roundRectPath(ox - 4, oy - 4, mw + 8, mh + 8, 8);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,240,255,0.35)";
+    ctx.stroke();
+    // districts
+    ctx.fillStyle = "rgba(0,240,255,0.2)";
+    ctx.fillRect(ox, oy, 23 * TILE * sx, 16 * TILE * sy);
+    ctx.fillStyle = "rgba(255,193,74,0.22)";
+    ctx.fillRect(ox + 26 * TILE * sx, oy, 19 * TILE * sx, 16 * TILE * sy);
+    ctx.fillStyle = "rgba(110,203,255,0.22)";
+    ctx.fillRect(ox + 48 * TILE * sx, oy, 19 * TILE * sx, 16 * TILE * sy);
+    ctx.fillStyle = "rgba(255,122,60,0.22)";
+    ctx.fillRect(ox, oy + 19 * TILE * sy, 23 * TILE * sx, 15 * TILE * sy);
+    ctx.fillStyle = "rgba(184,255,60,0.22)";
+    ctx.fillRect(ox + 26 * TILE * sx, oy + 19 * TILE * sy, 19 * TILE * sx, 15 * TILE * sy);
+    ctx.fillStyle = "rgba(255,43,214,0.22)";
+    ctx.fillRect(ox + 48 * TILE * sx, oy + 19 * TILE * sy, 19 * TILE * sx, 15 * TILE * sy);
+    ctx.fillStyle = "rgba(61,214,198,0.22)";
+    ctx.fillRect(ox, oy + 37 * TILE * sy, WORLD_W * sx, 10 * TILE * sy);
+    // camera rect
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.strokeRect(ox + state.cam.x * sx, oy + state.cam.y * sy, canvas.width * sx, canvas.height * sy);
+    // player
+    ctx.fillStyle = "#00f0ff";
+    ctx.beginPath();
+    ctx.arc(ox + state.player.x * sx, oy + state.player.y * sy, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function draw() {
+    const t = performance.now();
+    const sky = skyColors();
+    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bg.addColorStop(0, sky[0]);
+    bg.addColorStop(0.55, sky[1]);
+    bg.addColorStop(1, sky[2]);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // stars in screen space
+    for (let i = 0; i < 36; i++) {
+      const sx = (i * 97 + t * (0.01 + (i % 5) * 0.004)) % canvas.width;
+      const sy = (i * 53) % (canvas.height * 0.4);
+      ctx.fillStyle = i % 3 === 0 ? "rgba(255,43,214,0.3)" : "rgba(0,240,255,0.3)";
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+
+    ctx.translate(-Math.round(state.cam.x), -Math.round(state.cam.y));
+
+    const c0 = Math.max(0, Math.floor(state.cam.x / TILE) - 1);
+    const r0 = Math.max(0, Math.floor(state.cam.y / TILE) - 1);
+    const c1 = Math.min(COLS - 1, Math.ceil((state.cam.x + canvas.width) / TILE) + 1);
+    const r1 = Math.min(ROWS - 1, Math.ceil((state.cam.y + canvas.height) / TILE) + 1);
+
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) drawTile(c, r, t);
+    }
+
+    // district labels
+    for (const d of DISTRICTS) {
+      ctx.font = "800 18px Orbitron, sans-serif";
+      ctx.fillStyle = d.color;
+      ctx.globalAlpha = 0.22;
+      ctx.textAlign = "left";
+      ctx.fillText(d.name, d.x, d.y);
+      ctx.globalAlpha = 1;
+    }
+
+    // trails
+    for (let i = state.trail.length - 1; i >= 0; i--) {
+      const tr = state.trail[i];
+      tr.life -= 0.016;
+      if (tr.life <= 0) { state.trail.splice(i, 1); continue; }
+      const a = tr.life / tr.max;
+      ctx.globalAlpha = a * 0.5;
+      ctx.fillStyle = tr.color;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, 3 * a, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    const near = nearLieu();
+    const nearN = nearNpc();
+
+    drawTrafficLights(t);
+
+    // depth sort: trees + buildings + vehicles + npcs + player
+    const drawList = [];
+    for (const tr of trees) drawList.push({ y: tr.y, type: "tree", ref: tr });
+    for (const b of buildings) drawList.push({ y: b.y + b.d, type: "b", ref: b });
+    for (const v of vehicles) drawList.push({ y: v.y + 8, type: "veh", ref: v });
+    for (const n of npcs) drawList.push({ y: n.y + 12, type: "npc", ref: n });
+    drawList.push({ y: state.player.y + 12, type: "p", ref: null });
+    drawList.sort((a, b) => a.y - b.y);
+
+    for (const item of drawList) {
+      if (item.type === "tree") drawTree(item.ref, t);
+      else if (item.type === "b") drawFaux3DBuilding(item.ref, near === item.ref && !nearN && !state.mountedVehicleId, t);
+      else if (item.type === "veh") drawVehicle(item.ref, t);
+      else if (item.type === "npc") drawNpc(item.ref, t, nearN === item.ref && !state.mountedVehicleId);
+      else if (!state.mountedVehicleId) drawPlayer(t);
+    }
+
+    // particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= 0.016;
+      p.x += p.vx * 0.016;
+      p.y += p.vy * 0.016;
+      p.vy += 30 * 0.016;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life / p.max;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    }
+
+    if (state.phaseIndex >= 4) {
+      const vg = ctx.createRadialGradient(
+        state.player.x, state.player.y, 40,
+        state.player.x, state.player.y, 340
+      );
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(0.5, "rgba(5,8,20,0.28)");
+      vg.addColorStop(1, "rgba(2,4,12,0.75)");
+      ctx.fillStyle = vg;
+      ctx.fillRect(state.cam.x, state.cam.y, canvas.width, canvas.height);
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    // HUD corners
+    ctx.strokeStyle = "rgba(0,240,255,0.35)";
+    ctx.lineWidth = 2;
+    const m = 10;
+    ctx.beginPath();
+    ctx.moveTo(m, m + 16); ctx.lineTo(m, m); ctx.lineTo(m + 16, m);
+    ctx.moveTo(canvas.width - m, m + 16); ctx.lineTo(canvas.width - m, m); ctx.lineTo(canvas.width - m - 16, m);
+    ctx.moveTo(m, canvas.height - m - 16); ctx.lineTo(m, canvas.height - m); ctx.lineTo(m + 16, canvas.height - m);
+    ctx.moveTo(canvas.width - m, canvas.height - m - 16); ctx.lineTo(canvas.width - m, canvas.height - m); ctx.lineTo(canvas.width - m - 16, canvas.height - m);
+    ctx.stroke();
+
+    drawMinimap();
+  }
+
+  function moving() {
+    const k = state.keys;
+    return k.ArrowUp || k.ArrowDown || k.ArrowLeft || k.ArrowRight ||
+      k.z || k.Z || k.w || k.W || k.q || k.Q || k.a || k.A || k.s || k.S || k.d || k.D;
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    updateVehicles(dt);
+
+    if (state.running && !state.paused && !state.dialogOpen && !state.ended) {
+      state.playTimeSec += dt;
+      updateNpcs(dt);
+      let dx = 0, dy = 0;
+      const k = state.keys;
+      if (k.ArrowUp || k.z || k.Z || k.w || k.W) dy -= 1;
+      if (k.ArrowDown || k.s || k.S) dy += 1;
+      if (k.ArrowLeft || k.q || k.Q || k.a || k.A) dx -= 1;
+      if (k.ArrowRight || k.d || k.D) dx += 1;
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy) || 1;
+        tryMove(dx / len, dy / len, dt);
+      }
+
+      state.phaseTimer += dt;
+      if (state.phaseTimer >= state.phaseDuration) {
+        state.phaseTimer = 0;
+        state.phaseIndex += 1;
+        if (state.phaseIndex >= PHASES.length) nextDay();
+        else {
+          passivePhaseEffects();
+          toast("Le temps passe… " + PHASES[state.phaseIndex] + ".");
+          burst(state.player.x, state.player.y - 30, "#ff2bd6", 16);
+        }
+        checkEnd();
+      }
+      refreshHud();
+    }
+
+    updateFacingAngles(dt);
+    updateCamera(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (canvas.width / rect.width) + state.cam.x;
+    const y = (clientY - rect.top) * (canvas.height / rect.height) + state.cam.y;
+    return { x, y };
+  }
+
+  async function openMainMenu() {
+    if (state.dialogOpen) closeDialog();
+    if (state.sessionActive && !state.ended) {
+      await persistSave({ quiet: true });
+      state.paused = true;
+      state.running = false;
+      toast("Partie sauvegardée — menu ouvert.");
+    }
+    el.start.classList.remove("hidden");
+    if (el.btnInGameMenu) el.btnInGameMenu.classList.remove("show");
+    if (el.startCard) el.startCard.scrollTop = 0;
+    refreshMenuUi();
+    refreshApiUi();
+    if (typeof clearTouchDirKeys === "function") clearTouchDirKeys();
+    if (typeof syncTouchUiFlags === "function") syncTouchUiFlags();
+  }
+
+  function continuePausedGame() {
+    state.paused = false;
+    state.running = true;
+    state.ended = false;
+    state.sessionActive = true;
+    el.start.classList.add("hidden");
+    if (el.btnInGameMenu) el.btnInGameMenu.classList.add("show");
+    toast("Retour en ville.");
+    refreshHud();
+    if (typeof syncTouchUiFlags === "function") syncTouchUiFlags();
+  }
+
+  function typingInUi(e) {
+    const t = e.target;
+    if (!t) return false;
+    const tag = (t.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || t.isContentEditable;
+  }
+
+  // ===== Mobile / tactile =====
+  const touchDirKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+  const touchCapability = (() => {
+    try {
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+      if (window.matchMedia && window.matchMedia("(hover: none)").matches) return true;
+    } catch (_) { /* ignore */ }
+    return ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  })();
+  // Page mobile dédiée : contrôles virtuels toujours disponibles (clavier reste actif).
+  const touchUiPreferred = true;
+  if (touchCapability) document.documentElement.classList.add("coarse-pointer");
+
+  function setTouchChromeVisible(show) {
+    if (!el.touchControls) return;
+    el.touchControls.classList.toggle("show", !!show);
+    el.touchControls.setAttribute("aria-hidden", show ? "false" : "true");
+  }
+
+  function syncTouchUiFlags() {
+    document.body.classList.toggle("touch-ui", touchUiPreferred);
+    document.body.classList.toggle("menu-open", !el.start.classList.contains("hidden"));
+    document.body.classList.toggle("dialog-open", !!state.dialogOpen);
+    const playing = state.running && !state.paused && !state.ended && el.start.classList.contains("hidden");
+    setTouchChromeVisible(touchUiPreferred && playing && !state.dialogOpen);
+  }
+
+  function clearTouchDirKeys() {
+    for (const k of touchDirKeys) state.keys[k] = false;
+  }
+
+  function setTouchDirFromVector(nx, ny, active) {
+    clearTouchDirKeys();
+    if (!active) return;
+    const dead = 0.28;
+    if (ny < -dead) state.keys.ArrowUp = true;
+    if (ny > dead) state.keys.ArrowDown = true;
+    if (nx < -dead) state.keys.ArrowLeft = true;
+    if (nx > dead) state.keys.ArrowRight = true;
+  }
+
+  function resizeGameCanvas() {
+    const host = canvas.parentElement;
+    if (!host) return;
+    const rect = host.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Résolution interne stable, aspect = viewport du main
+    const cssW = Math.max(280, Math.floor(rect.width));
+    const cssH = Math.max(220, Math.floor(rect.height));
+    const w = Math.max(320, Math.round(cssW * dpr));
+    const h = Math.max(240, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      state.cam.x = clamp(state.player.x - canvas.width / 2, 0, Math.max(0, WORLD_W - canvas.width));
+      state.cam.y = clamp(state.player.y - canvas.height / 2, 0, Math.max(0, WORLD_H - canvas.height));
+    }
+  }
+
+  function bindHoldButton(btn, onDown, onUp) {
+    if (!btn) return;
+    let held = false;
+    const down = (e) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      if (held) return;
+      held = true;
+      btn.classList.add("pressed");
+      onDown && onDown(e);
+    };
+    const up = (e) => {
+      if (e && e.cancelable) e.preventDefault();
+      if (!held) return;
+      held = false;
+      btn.classList.remove("pressed");
+      onUp && onUp(e);
+    };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointercancel", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  function setupVirtualStick() {
+    const stick = el.touchStick;
+    const knob = el.touchKnob;
+    if (!stick || !knob) return;
+    let pointerId = null;
+    const maxTravel = 42;
+
+    const release = () => {
+      pointerId = null;
+      stick.classList.remove("active");
+      knob.style.transform = "translate(0px, 0px)";
+      clearTouchDirKeys();
+    };
+
+    stick.addEventListener("pointerdown", (e) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      if (!state.running || state.paused || state.dialogOpen || state.ended) return;
+      pointerId = e.pointerId;
+      stick.setPointerCapture?.(e.pointerId);
+      stick.classList.add("active");
+      move(e);
+    });
+    stick.addEventListener("pointermove", (e) => {
+      if (pointerId !== e.pointerId) return;
+      if (e.cancelable) e.preventDefault();
+      move(e);
+    });
+    stick.addEventListener("pointerup", (e) => {
+      if (pointerId !== e.pointerId) return;
+      release();
+    });
+    stick.addEventListener("pointercancel", release);
+    stick.addEventListener("lostpointercapture", release);
+    stick.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    function move(e) {
+      const rect = stick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const scale = Math.min(1, maxTravel / dist);
+      dx *= scale; dy *= scale;
+      knob.style.transform = "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px)";
+      setTouchDirFromVector(dx / maxTravel, dy / maxTravel, true);
+    }
+  }
+
+  function triggerMenuAction() {
+    if (state.dialogOpen && !state.ended) {
+      if (activeNpc) activeNpc.mode = "loiter";
+      activeNpc = null;
+      closeDialog();
+      syncTouchUiFlags();
+      return;
+    }
+    if (!el.start.classList.contains("hidden") && state.paused && state.sessionActive && !state.ended) {
+      continuePausedGame();
+      syncTouchUiFlags();
+      return;
+    }
+    if (state.running && !state.paused) {
+      openMainMenu();
+      syncTouchUiFlags();
+    }
+  }
+
+  function setupTouchActions() {
+    bindHoldButton(el.btnTouchInteract, () => {
+      if (state.paused || !el.start.classList.contains("hidden")) return;
+      state.keys[" "] = true;
+      interact();
+    }, () => {
+      state.keys[" "] = false;
+    });
+    bindHoldButton(el.btnTouchMenu, () => {
+      triggerMenuAction();
+    });
+  }
+
+  setupVirtualStick();
+  setupTouchActions();
+  resizeGameCanvas();
+  syncTouchUiFlags();
+  window.addEventListener("resize", () => { resizeGameCanvas(); syncTouchUiFlags(); });
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => { resizeGameCanvas(); syncTouchUiFlags(); }, 180);
+  });
+  // Recaler aussi quand le menu / dialogue change de visibilité
+  const uiObserver = new MutationObserver(() => syncTouchUiFlags());
+  if (el.start) uiObserver.observe(el.start, { attributes: true, attributeFilter: ["class"] });
+  if (el.overlay) uiObserver.observe(el.overlay, { attributes: true, attributeFilter: ["class", "style"] });
+
+  window.addEventListener("keydown", (e) => {
+    if (typingInUi(e)) {
+      if (e.key === "Escape" && state.dialogOpen && !state.ended) {
+        e.preventDefault();
+        if (activeNpc) activeNpc.mode = "loiter";
+        activeNpc = null;
+        closeDialog();
+      }
+      return;
+    }
+    state.keys[e.key] = true;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (state.dialogOpen && !state.ended) {
+        if (activeNpc) activeNpc.mode = "loiter";
+        activeNpc = null;
+        closeDialog();
+        return;
+      }
+      if (!el.start.classList.contains("hidden") && state.paused && state.sessionActive && !state.ended) {
+        continuePausedGame();
+        return;
+      }
+      if (state.running && !state.paused) {
+        openMainMenu();
+        return;
+      }
+      return;
+    }
+    if (state.paused || !el.start.classList.contains("hidden")) return;
+    if (e.key === " " || e.key === "e" || e.key === "E") interact();
+    if (state.dialogOpen && e.key >= "1" && e.key <= "9") {
+      const idx = Number(e.key) - 1;
+      const btn = el.dlgChoices.children[idx];
+      if (btn) btn.click();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (typingInUi(e)) return;
+    state.keys[e.key] = false;
+  });
+
+  if (el.btnDlgSend) {
+    el.btnDlgSend.addEventListener("click", () => sendNpcFreeChat());
+  }
+  if (el.dlgChatInput) {
+    el.dlgChatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendNpcFreeChat();
+      }
+      e.stopPropagation();
+    });
+  }
+
+  let pointerTarget = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!state.running || state.paused || state.dialogOpen) return;
+    // Sur mobile, le pad virtuel gère le déplacement ; tap hub = interact uniquement.
+    if (touchUiPreferred && (e.pointerType === "touch" || e.pointerType === "pen")) {
+      const { x, y } = screenToWorld(e.clientX, e.clientY);
+      const l = nearLieu();
+      if (l) {
+        const cx = l.x + l.w / 2;
+        const cy = l.y + l.d / 2;
+        if ((x - cx) ** 2 + (y - cy) ** 2 < (TILE * 1.8) ** 2) interact();
+      }
+      return;
+    }
+    const { x, y } = screenToWorld(e.clientX, e.clientY);
+    const l = nearLieu();
+    if (l) {
+      const cx = l.x + l.w / 2;
+      const cy = l.y + l.d / 2;
+      if ((x - cx) ** 2 + (y - cy) ** 2 < (TILE * 1.8) ** 2) {
+        interact();
+        return;
+      }
+    }
+    pointerTarget = { x, y };
+  });
+  canvas.addEventListener("pointerup", () => { pointerTarget = null; });
+  canvas.addEventListener("pointerleave", () => { pointerTarget = null; });
+
+  setInterval(() => {
+    if (!pointerTarget || !state.running || state.paused || state.dialogOpen || state.ended) return;
+    const p = state.player;
+    let dx = pointerTarget.x - p.x;
+    let dy = pointerTarget.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 8) { pointerTarget = null; return; }
+    dx /= dist; dy /= dist;
+    tryMove(dx, dy, 0.05);
+  }, 50);
+
+  el.btnStart.addEventListener("click", async () => {
+    resetGame(true);
+    if (supportsFileSystemAccess() && !saveIO.fileHandle) {
+      // propose un fichier auto après la 1re partie (non bloquant)
+    }
+    await persistSave({ quiet: true });
+  });
+
+  el.btnResume.addEventListener("click", async () => {
+    if (state.paused && state.sessionActive && !state.ended) {
+      continuePausedGame();
+      return;
+    }
+    const mirror = readLocalMirror();
+    if (!mirror) {
+      toast("Aucune sauvegarde locale.");
+      return;
+    }
+    try {
+      await loadFromText(mirror);
+    } catch (err) {
+      toast("Sauvegarde illisible.");
+      console.warn(err);
+    }
+  });
+
+  if (el.btnInGameMenu) {
+    el.btnInGameMenu.addEventListener("click", () => openMainMenu());
+  }
+
+  el.btnLoadFile.addEventListener("click", () => el.fileInput.click());
+  el.fileInput.addEventListener("change", async () => {
+    const file = el.fileInput.files && el.fileInput.files[0];
+    el.fileInput.value = "";
+    if (!file) return;
+    try {
+      await loadFromFileBlob(file);
+    } catch (err) {
+      toast("Impossible de charger ce fichier.");
+      console.warn(err);
+    }
+  });
+
+  el.btnPickSaveFile.addEventListener("click", async () => {
+    const handle = await ensureSaveFileHandle(true);
+    if (handle) {
+      await persistSave({ quiet: false });
+      toast("Fichier de sauvegarde lié.");
+    }
+  });
+
+  el.btnExportSave.addEventListener("click", async () => {
+    await persistSave({ forceDownload: true, quiet: false });
+  });
+
+  el.dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    el.dropzone.classList.add("dragover");
+  });
+  el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("dragover"));
+  el.dropzone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    el.dropzone.classList.remove("dragover");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    try {
+      await loadFromFileBlob(file);
+    } catch (err) {
+      toast("Fichier de sauvegarde invalide.");
+      console.warn(err);
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (state.running || readLocalMirror()) {
+      try {
+        localStorage.setItem(SAVE_LS_KEY, serializeSave());
+      } catch (_) { /* ignore */ }
+    }
+  });
+
+  setInterval(() => {
+    if (!state.running || state.ended) return;
+    persistSave({ quiet: true });
+  }, 8000);
+
+  // caméra initiale
+  state.cam.x = clamp(state.player.x - canvas.width / 2, 0, Math.max(0, WORLD_W - canvas.width));
+  state.cam.y = clamp(state.player.y - canvas.height / 2, 0, Math.max(0, WORLD_H - canvas.height));
+
+  // --- Menu LLM ---
+  if (el.btnSaveApi) {
+    el.btnSaveApi.addEventListener("click", () => {
+      const typed = (el.apiKeyInput.value || "").trim();
+      const prev = loadLlmSettings();
+      const key = (!typed || typed.startsWith("••")) ? (prev.key || "") : typed;
+      const base = (el.apiBaseInput.value || "").trim() || "https://api.openai.com/v1";
+      const model = (el.apiModelInput.value || "").trim() || "gpt-4o-mini";
+      if (!key) {
+        el.apiStatus.className = "api-status err";
+        el.apiStatus.textContent = "Colle une clé API, ou laisse le repli pré-écrit.";
+        return;
+      }
+      saveLlmSettings({ key, base, model });
+      toast("Réglages LLM enregistrés.");
+    });
+  }
+  if (el.btnClearApi) {
+    el.btnClearApi.addEventListener("click", () => {
+      saveLlmSettings({ key: "" });
+      el.apiKeyInput.value = "";
+      el.apiKeyInput.dataset.hasKey = "";
+      try { localStorage.removeItem(NPC_CACHE_LS); } catch (_) {}
+      toast("Clé effacée — repli pré-écrit.");
+    });
+  }
+  if (el.btnTestApi) {
+    el.btnTestApi.addEventListener("click", async () => {
+      const s = loadLlmSettings();
+      // si l'utilisateur vient de coller une clé non sauvée
+      const typed = (el.apiKeyInput.value || "").trim();
+      if (typed && !typed.startsWith("••")) {
+        saveLlmSettings({
+          key: typed,
+          base: (el.apiBaseInput.value || "").trim() || s.base,
+          model: (el.apiModelInput.value || "").trim() || s.model,
+        });
+      }
+      const cfg = loadLlmSettings();
+      if (!cfg.key) {
+        el.apiStatus.className = "api-status err";
+        el.apiStatus.textContent = "Pas de clé à tester.";
+        return;
+      }
+      el.apiStatus.className = "api-status";
+      el.apiStatus.textContent = "Test en cours…";
+      try {
+        const base = (cfg.base || "https://api.openai.com/v1").replace(/\/$/, "");
+        const res = await fetch(base + "/models", {
+          headers: { Authorization: "Bearer " + cfg.key },
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        el.apiStatus.className = "api-status ok";
+        el.apiStatus.textContent = "Connexion OK — dialogues LLM prêts.";
+        toast("API LLM joignable.");
+      } catch (err) {
+        el.apiStatus.className = "api-status err";
+        el.apiStatus.textContent = "Échec test : " + (err.message || "réseau") + " — repli pré-écrit actif.";
+      }
+    });
+  }
+  if (el.apiKeyInput) {
+    el.apiKeyInput.addEventListener("focus", () => {
+      if (el.apiKeyInput.dataset.hasKey === "1") el.apiKeyInput.value = "";
+    });
+  }
+
+  restoreSaveFileHandle().then(() => refreshMenuUi());
+  refreshMenuUi();
+  refreshApiUi();
+  refreshHud();
+  requestAnimationFrame(loop);
+})();
+  </script>
+
+  <script>
+  /* Mise à jour douce : SSE / polling → bannière, jamais de refresh forcé */
+  (() => {
+    "use strict";
+    if (location.protocol === "file:") {
+      console.info("[NeoVie] Ouvre via le serveur local pour les notifications de mise à jour.");
+      return;
+    }
+
+    const TAG = "[NeoVie update]";
+    const banner = document.getElementById("updateBanner");
+    const bannerText = document.getElementById("updateBannerText");
+    const btnNow = document.getElementById("btnUpdateNow");
+    const btnLater = document.getElementById("btnUpdateLater");
+    let lastMark = null;
+    let dismissedToken = null;
+    let pendingToken = null;
+    let visible = false;
+
+    function showUpdate(reason, token) {
+      const tok = token != null ? String(token) : "poll-" + Date.now();
+      if (tok === dismissedToken) return;
+      if (visible && pendingToken === tok) return;
+      pendingToken = tok;
+      visible = true;
+      if (bannerText) {
+        bannerText.textContent = reason
+          ? "Mise à jour détectée (" + reason + "). Recharge quand tu es prêt — la sauvegarde permet de reprendre."
+          : "Une nouvelle version est disponible. Recharge quand tu es prêt — la sauvegarde permet de reprendre.";
+      }
+      if (banner) banner.classList.add("show");
+      console.info(TAG, "disponible —", reason || "fichier modifié");
+    }
+
+    function hideBanner(dismiss) {
+      if (dismiss && pendingToken) dismissedToken = pendingToken;
+      visible = false;
+      if (banner) banner.classList.remove("show");
+    }
+
+    if (btnNow) {
+      btnNow.addEventListener("click", () => {
+        // Sauvegarde miroir au cas où avant reload manuel
+        try {
+          const raw = localStorage.getItem("neovie.save.v1");
+          if (!raw) { /* rien */ }
+        } catch (_) { /* ignore */ }
+        location.reload();
+      });
+    }
+    if (btnLater) {
+      btnLater.addEventListener("click", () => hideBanner(true));
+    }
+
+    function connectSSE() {
+      if (typeof EventSource === "undefined") return false;
+      try {
+        const es = new EventSource("/__livereload");
+        es.onmessage = (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            if (data.type === "update" || data.type === "reload") {
+              showUpdate(data.reason || "serveur", data.token);
+            }
+          } catch (_) { /* ignore */ }
+        };
+        es.onerror = () => { /* polling en secours */ };
+        console.info(TAG, "SSE connecté (notif seule)");
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function pollOnce() {
+      try {
+        const res = await fetch(location.pathname + "?_lr=" + Date.now(), {
+          method: "HEAD",
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const mark = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!mark) return;
+        if (lastMark && mark !== lastMark) {
+          showUpdate("fichier", mark);
+        }
+        lastMark = mark;
+      } catch (_) { /* ignore */ }
+    }
+
+    connectSSE();
+    pollOnce();
+    setInterval(pollOnce, 2000);
+  })();
+  </script>
+</body>
+</html>
